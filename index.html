@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="C-RUNE — Low-overhead C++20 code execution engine for Linux cgroups v2 with embedded Clang 20 + LLVM 20 ORC LLJIT and pre-forked Python Zygotes.">
+  <meta name="theme-color" content="#000000">
+  <title>C-RUNE — Low-Overhead Code Execution Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Lexend:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body id="top">
+  <!-- Optional 12-column Swiss alignment overlay (toggle button or 'G' key) -->
+  <div class="grid-overlay" aria-hidden="true">
+    <div class="grid-overlay__inner">
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- Minimalist Swiss Sticky Navbar -->
+  <header class="topbar" id="topbar" role="banner">
+    <div class="topbar__inner">
+      <a href="#top" class="brand" id="brand-link" aria-label="C-RUNE Home">
+        <span class="brand__mark" id="brand-mark" aria-hidden="true"></span>
+        <span class="brand__word" aria-hidden="true">
+          <span class="brand__c">C</span><span class="brand__dash">-</span><span class="brand__rune">RUNE</span>
+        </span>
+        <span class="brand__context mono" aria-hidden="true">
+          <span class="brand__sep">/</span>
+          <span class="brand__roller">
+            <span class="brand__track" id="brand-track">
+              <span>01 <em class="brand__sec-name">OVERVIEW</em></span>
+              <span>02 <em class="brand__sec-name">ARCH</em></span>
+              <span>03 <em class="brand__sec-name">EVOLUTION</em></span>
+              <span>04 <em class="brand__sec-name">BENCH</em></span>
+              <span>05 <em class="brand__sec-name">SECURITY</em></span>
+              <span>06 <em class="brand__sec-name">BUILD</em></span>
+              <span>07 <em class="brand__sec-name">ROADMAP</em></span>
+            </span>
+          </span>
+        </span>
+      </a>
+
+      <nav class="topbar__nav" id="primary-nav" aria-label="Primary navigation">
+        <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
+        <a href="#overview" class="nav-link is-active" data-nav-section="overview">
+          <span class="nav-link__idx">01</span>
+          <span class="nav-link__mask"><span class="nav-link__text" data-label="Overview">Overview</span></span>
+        </a>
+        <a href="#architecture" class="nav-link" data-nav-section="architecture">
+          <span class="nav-link__idx">02</span>
+          <span class="nav-link__mask"><span class="nav-link__text" data-label="Architecture">Architecture</span></span>
+        </a>
+        <a href="#optimizations" class="nav-link" data-nav-section="optimizations">
+          <span class="nav-link__idx">03</span>
+          <span class="nav-link__mask"><span class="nav-link__text" data-label="Evolution">Evolution</span></span>
+        </a>
+        <a href="#benchmarks" class="nav-link" data-nav-section="benchmarks">
+          <span class="nav-link__idx">04</span>
+          <span class="nav-link__mask"><span class="nav-link__text" data-label="Benchmarks">Benchmarks</span></span>
+        </a>
+        <a href="#security" class="nav-link" data-nav-section="security">
+          <span class="nav-link__idx">05</span>
+          <span class="nav-link__mask"><span class="nav-link__text" data-label="Security">Security</span></span>
+        </a>
+        <a href="#build" class="nav-link" data-nav-section="build">
+          <span class="nav-link__idx">06</span>
+          <span class="nav-link__mask"><span class="nav-link__text" data-label="Build">Build</span></span>
+        </a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button type="button" class="grid-btn" id="grid-toggle" aria-pressed="false" title="Toggle 12-column grid (G)">
+          <span class="grid-btn__icon" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span class="grid-btn__label mono">Grid</span>
+        </button>
+
+        <a href="https://github.com/atharvdubey12/c-rune" target="_blank" rel="noopener noreferrer" class="gh-link" aria-label="C-RUNE on GitHub">
+          <span class="gh-link__fill" aria-hidden="true"></span>
+          <svg class="gh-link__icon" width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+          </svg>
+          <span class="gh-link__label mono">GitHub</span>
+          <span class="gh-link__arrow" aria-hidden="true">&#8599;</span>
+        </a>
+
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+          <span class="menu-toggle__bars" aria-hidden="true">
+            <span></span><span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Continuous razor-thin scroll progress bar -->
+    <div class="topbar__progress" aria-hidden="true">
+      <span class="topbar__progress-fill" id="scroll-progress"></span>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 01 / Hero Section -->
+    <section id="overview" class="section hero" aria-labelledby="hero-title">
+      <div class="hero__rail mono">
+        <span>C-RUNE &mdash; C++20 CODE EXECUTION ENGINE</span>
+        <span>LINUX CGROUPS V2</span>
+      </div>
+
+      <div class="hero__canvas" id="hero-canvas-wrap">
+        <canvas class="hero__ambient" id="hero-ambient" aria-hidden="true"></canvas>
+        <div class="hero__vignette" aria-hidden="true"></div>
+
+        <div class="hero__content">
+          <h1 id="hero-title" class="hero__headline">
+            <span class="hero__line">SINGLE-DIGIT</span>
+            <span class="hero__line"><span class="accent-text">MS</span> OVERHEAD.</span>
+          </h1>
+
+          <p class="hero__tagline">
+            Warm-reuse sandboxing built in C++20. Zero external CLI, zero cold starts&mdash;just kernel isolation and in-memory execution.
+          </p>
+
+          <div class="action-row hero__actions">
+            <a href="https://github.com/atharvdubey12/c-rune" target="_blank" rel="noopener noreferrer" class="btn btn--accent">
+              View on GitHub <span aria-hidden="true">&#8599;</span>
+            </a>
+            <a href="#architecture" class="btn btn--ghost">Explore Architecture &darr;</a>
+          </div>
+        </div>
+
+        <div class="hero__accent-bar" aria-hidden="true"></div>
+      </div>
+
+      <div class="hero__foot mono">
+        <span>REWRITE OF RUNE (GO)</span>
+        <span>WARM IN-MEMORY ZYGOTES</span>
+        <a href="#architecture" class="hero__scroll">SCROLL &darr;</a>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="section kpi-strip" aria-label="Headline performance metrics">
+      <div class="kpi">
+        <span class="label">C++20 SUSTAINED (C=32)</span>
+        <strong class="kpi__value mono">9.58 <small>req/s</small></strong>
+        <span class="kpi__sub mono">MEDIAN / 9.83 PEAK (-O2 LLJIT)</span>
+      </div>
+      <div class="kpi">
+        <span class="label">C++20 RUN MEMORY</span>
+        <strong class="kpi__value mono">256 <small>KB</small></strong>
+        <span class="kpi__sub mono">VS 538 KB g++ + PCH (-52.4%)</span>
+      </div>
+      <div class="kpi">
+        <span class="label">PYTHON 3 AVG EXEC</span>
+        <strong class="kpi__value mono">1.0 <small>ms</small></strong>
+        <span class="kpi__sub mono">15.81&times; MEDIAN / 17.20&times; PEAK</span>
+      </div>
+      <div class="kpi">
+        <span class="label">SLOTPOOL STRESS</span>
+        <strong class="kpi__value mono">320,000</strong>
+        <span class="kpi__sub mono">ACQUISITIONS / 0 COLLISIONS</span>
+      </div>
+    </section>
+
+    <!-- 02 / Architecture & Execution Engine -->
+    <section id="architecture" class="section" aria-labelledby="arch-title">
+      <div class="section__header section__header--split">
+        <div>
+          <span class="eyebrow">02 / ARCHITECTURE</span>
+          <h2 id="arch-title" class="section__title">Warm Reuse Over Cold Recreation</h2>
+        </div>
+
+        <div class="filter-group" role="tablist" aria-label="Highlight execution path">
+          <button type="button" class="filter-btn is-active" data-path="all" role="tab" aria-selected="true">ALL PATHS</button>
+          <button type="button" class="filter-btn" data-path="cpp" role="tab" aria-selected="false">C++20 JIT</button>
+          <button type="button" class="filter-btn" data-path="py" role="tab" aria-selected="false">PYTHON 3</button>
+          <button type="button" class="filter-btn" data-path="fallback" role="tab" aria-selected="false">FALLBACK</button>
+        </div>
+      </div>
+
+      <!-- Core Philosophy Band -->
+      <div class="arch-philosophy">
+        <div class="arch-philosophy__prose">
+          <span class="label">CORE PHILOSOPHY</span>
+          <p class="arch-philosophy__lead">
+            Traditional runners (Docker or <code>ioi/isolate</code> CLI wrappers) rebuild a disposable container lifecycle per submission—spending more kernel time tearing down <code>CLONE_NEWNET</code>, mounts, and cgroups than running user code.
+          </p>
+          <p class="arch-philosophy__body">
+            C-RUNE inverts the model. At server boot, it provisions <strong><code>N</code> persistent, hardware-pinned execution slots</strong> (one per logical CPU core) and keeps them warm for the server&rsquo;s lifetime: acquire a warm slot, execute the workload, and atomically wipe it clean in microseconds.
+          </p>
+        </div>
+
+        <aside class="arch-mantra" aria-label="Design principle">
+          <span class="label">EXECUTION MODEL</span>
+          <ol class="arch-mantra__list mono">
+            <li><span class="accent-text">01</span> HOIST ONCE AT BOOT</li>
+            <li><span class="accent-text">02</span> REUSE FOREVER</li>
+            <li><span class="accent-text">03</span> ISOLATE PER REQUEST</li>
+          </ol>
+          <p class="arch-mantra__note">
+            Extended from OS primitives (<code>tmpfs</code>, <code>netns</code>, cgroups v2) directly into persistent per-slot language Zygotes in RAM.
+          </p>
+        </aside>
+      </div>
+
+      <!-- Interactive Orthogonal Pipeline Diagram -->
+      <div class="pipeline" id="pipeline" data-active-path="all">
+        <div class="pipeline__row">
+          <button type="button" class="node" data-node="http" data-paths="all cpp py fallback">
+            <span class="node__idx">01</span>
+            <strong class="node__name">Crow Server</strong>
+            <span class="node__meta">POST /evaluate &middot; :8080 &middot; 8T</span>
+          </button>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+          <button type="button" class="node" data-node="pool" data-paths="all cpp py fallback">
+            <span class="node__idx">02</span>
+            <strong class="node__name">SlotPool / Guard</strong>
+            <span class="node__meta">atomic uint64_t bitmask</span>
+          </button>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+          <button type="button" class="node" data-node="slot" data-paths="all cpp py fallback">
+            <span class="node__idx">03</span>
+            <strong class="node__name">Pinned Slot 0..N-1</strong>
+            <span class="node__meta">64 MB tmpfs &middot; empty netns</span>
+          </button>
+        </div>
+
+        <div class="pipeline__lanes">
+          <button type="button" class="lane" data-node="cpp" data-paths="all cpp">
+            <div class="lane__head">
+              <span class="badge badge--accent">C++20 FAST PATH</span>
+              <span class="mono muted">cpp_zygote.cpp</span>
+            </div>
+            <strong class="lane__title">Per-Slot Clang 20 + LLVM 20 ORC LLJIT</strong>
+            <p class="lane__desc"><code>cpp_zygote_socks[i]</code> (5 FDs). Stage A <code>compile_cg</code> &rarr; Stage B CoW <code>run_cg</code> + <code>go_pipe</code>.</p>
+          </button>
+
+          <button type="button" class="lane" data-node="py" data-paths="all py">
+            <div class="lane__head">
+              <span class="badge badge--accent">PYTHON 3 FAST PATH</span>
+              <span class="mono muted">py_zygote.py</span>
+            </div>
+            <strong class="lane__title">Per-Slot Pre-Forked CPython Zygote</strong>
+            <p class="lane__desc"><code>zygote_socks[i]</code> (4 FDs), <code>SCM_RIGHTS</code>, <code>gc.freeze()</code>, bytecode cache &amp; <code>pidfd_open()</code>.</p>
+          </button>
+
+          <button type="button" class="lane" data-node="fallback" data-paths="all fallback">
+            <div class="lane__head">
+              <span class="badge badge--muted">FALLBACK / OTHER</span>
+              <span class="mono muted">sandbox_manager.hpp</span>
+            </div>
+            <strong class="lane__title">clone3() Compile &amp; Run Isolation</strong>
+            <p class="lane__desc"><code>CLONE_NEWPID | IPC | UTS | INTO_CGROUP</code> + <code>setns(netns)</code> (Java, JS, <code>g++</code>).</p>
+          </button>
+        </div>
+
+        <div class="pipeline__row pipeline__row--bottom">
+          <button type="button" class="node node--wide" data-node="stream" data-paths="all cpp py fallback">
+            <span class="node__idx">04</span>
+            <strong class="node__name">StreamComparator (FD 3 / judge_pipe)</strong>
+            <span class="node__meta">poll() byte-level diff &middot; Instant cgroup.kill on WA</span>
+          </button>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+          <button type="button" class="node" data-node="verdict" data-paths="all cpp py fallback">
+            <span class="node__idx">05</span>
+            <strong class="node__name">wipe() &amp; Verdict</strong>
+            <span class="node__meta">{ verdict, time_ms, mem_kb }</span>
+          </button>
+        </div>
+
+        <div class="node-inspector" id="node-inspector" aria-live="polite">
+          <span class="label">NODE INSPECTOR</span>
+          <p id="inspector-text">Select any stage above to inspect its implementation details.</p>
+        </div>
+      </div>
+
+      <!-- Layer 1: Persistent Pinned Sandbox Slots -->
+      <div class="arch-band-head">
+        <div>
+          <span class="label">02.1 / LAYER 1</span>
+          <h3 class="arch-band-title">Persistent Pinned Sandbox Slots</h3>
+        </div>
+        <span class="mono muted">SandboxManager &middot; SlotPool &middot; init_all()</span>
+      </div>
+
+      <div class="module-grid">
+        <article class="module">
+          <span class="module__num">L1-01</span>
+          <h4 class="module__title">Lock-Free Slot Acquisition</h4>
+          <p class="module__body">
+            All <code>N</code> slots sit in a single <code>std::atomic&lt;uint64_t&gt;</code> bitmask. Worker threads wait on
+            <code>slot_mask.wait()</code> with zero mutex contention or polling, and RAII <code>SlotGuard</code> wipes and releases on every exit path.
+          </p>
+          <span class="module__tag">SlotPool / SlotGuard</span>
+        </article>
+
+        <article class="module">
+          <span class="module__num">L1-02</span>
+          <h4 class="module__title">Persistent <code>tmpfs</code> Workspace</h4>
+          <p class="module__body">
+            Each slot mounts a <code>64 MB</code> RAM-backed box (<code>/tmp/crune_box_i</code>) with <code>MS_NOSUID | MS_NODEV</code>,
+            <code>chmod 0700</code>, owned by UID/GID <code>60000 + i</code>—zero disk I/O and no per-request mount/unmount syscalls.
+          </p>
+          <span class="module__tag">/tmp/crune_box_i</span>
+        </article>
+
+        <article class="module">
+          <span class="module__num">L1-03</span>
+          <h4 class="module__title">Per-Core CPU Pinning</h4>
+          <p class="module__body">
+            Each slot&rsquo;s cgroup (<code>slot_i/cpuset.cpus</code>) and language Zygotes (<code>sched_setaffinity</code>) are pinned to core <code>i</code>,
+            eliminating cross-core cache thrashing under concurrent load.
+          </p>
+          <span class="module__tag">cpuset.cpus + affinity</span>
+        </article>
+
+        <article class="module">
+          <span class="module__num">L1-04</span>
+          <h4 class="module__title">Persistent Empty <code>netns</code></h4>
+          <p class="module__body">
+            Avoids expensive kernel RCU teardown stalls from per-run <code>CLONE_NEWNET</code>. One empty network namespace is created per slot at boot,
+            its FD held open, and workloads attach via a single <code>setns()</code> call.
+          </p>
+          <span class="module__tag">setns(netns_fd)</span>
+        </article>
+
+        <article class="module">
+          <span class="module__num">L1-05</span>
+          <h4 class="module__title">Split Cgroup v2 Lifecycle</h4>
+          <p class="module__body">
+            <code>slot_i/compile</code> is <strong>persistent</strong> (<code>512 MB</code> RAM, <code>0</code> swap, <code>64</code> PIDs), drained via <code>cgroup.kill</code>.
+            <code>slot_i/run</code> is <strong>fresh per request</strong> (<code>mem_limit</code>, <code>0</code> swap, <code>32</code> PIDs) for exact <code>memory.peak</code>, <code>cpu.stat</code>, and <code>oom_kill</code> metrics.
+          </p>
+          <span class="module__tag">compile vs. run</span>
+        </article>
+
+        <article class="module">
+          <span class="module__num">L1-06</span>
+          <h4 class="module__title">Atomic Wipe (<code>wipe()</code>)</h4>
+          <p class="module__body">
+            Fires <code>cgroup.kill</code> on both <code>run</code> and <code>compile</code> cgroups (reaping fork-bombed descendants), removes <code>slot_i/run</code>,
+            and clears the <code>tmpfs</code> box via raw POSIX <code>opendir()</code> + <code>unlinkat()</code> (<code>fs::remove_all()</code> only for user subdirs).
+          </p>
+          <span class="module__tag">opendir + unlinkat</span>
+        </article>
+      </div>
+
+      <!-- Layer 2: Per-Slot Language Zygotes -->
+      <div class="arch-band-head">
+        <div>
+          <span class="label">02.2 / LAYER 2</span>
+          <h3 class="arch-band-title">Per-Slot Language Zygotes</h3>
+        </div>
+        <span class="mono muted">ZERO PER-REQUEST SETUP SYSCALLS</span>
+      </div>
+
+      <div class="arch-hoist-strip mono">
+        <span class="label">INHERITED BY EVERY FORK</span>
+        <span>sched_setaffinity(i)</span>
+        <span>setns(netns_i)</span>
+        <span>chdir(/tmp/crune_box_i)</span>
+        <span>/dev/null fd</span>
+        <span>RLIMIT_FSIZE</span>
+        <span>RLIMIT_CORE = 0</span>
+      </div>
+
+      <div class="split-panel arch-zygotes">
+        <div class="split-panel__col arch-zygote">
+          <div class="arch-zygote__head">
+            <div>
+              <span class="badge badge--accent">C++20 WARM ZYGOTE</span>
+              <h4 class="arch-zygote__title">Clang 20 + LLVM 20 ORC <code>LLJIT</code></h4>
+            </div>
+            <span class="mono muted">cpp_zygote.cpp</span>
+          </div>
+
+          <p class="arch-zygote__boot">
+            <strong>Hoisted at boot:</strong> Initializes LLVM&rsquo;s native x86-64 target, loads the RAM-backed Clang 20 PCH
+            (<code>/dev/shm/crune_clang_pch_20.hpp.pch</code>, <code>-fno-pch-timestamp</code>) into an <code>llvm::MemoryBuffer</code>,
+            pre-computes <code>cc1</code> flags, warms <code>llvm::orc::LLJIT</code>, and caches drivers in <code>DRIVER_CACHE</code>.
+          </p>
+
+          <div class="arch-stages">
+            <div class="arch-substage">
+              <span class="mono accent-text arch-substage__label">STAGE A &middot; COMPILE CHILD</span>
+              <p>
+                Forks from Zygote, enters persistent <code>slot_i/compile</code>, sets <code>RLIMIT_CPU=10s</code> / <code>RLIMIT_FSIZE=64 MB</code>,
+                and drops privileges (<code>setgroups</code>, <code>setgid</code>, <code>setuid</code>, <code>PR_SET_NO_NEW_PRIVS</code>) <strong>before</strong> reading <code>solution.hpp</code>.
+                Mounts <code>InMemoryFileSystem</code> overlay (<code>/mem/main.cpp</code>, <code>solution.hpp</code>, PCH), disables PCH <code>stat()</code>,
+                compiles C++20 <code>-O2</code> via <code>EmitLLVMOnlyAction</code>, and materializes code in RAM (~<code>18 ms</code> backend, zero ELF writes).
+              </p>
+            </div>
+            <div class="arch-substage arch-substage--run">
+              <span class="mono accent-text arch-substage__label">STAGE B &middot; RUN CHILD</span>
+              <p>
+                Forks CoW from Stage A—JIT&rsquo;d RX pages are shared while Clang&rsquo;s heap stays charged to <code>compile_cg</code>.
+                Parent opens a <code>pidfd</code>, moves <code>run_pid</code> into fresh <code>slot_i/run</code>, and releases the <code>go_pipe</code> barrier.
+                Skips <code>jit.initialize()</code> when no <code>llvm.global_ctors</code> exist, calls <code>main_fn()</code>, and streams FD 3.
+                Warm <code>libstdc++</code> cuts private run memory <strong>538 KB &rarr; 256 KB</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-panel__col arch-zygote">
+          <div class="arch-zygote__head">
+            <div>
+              <span class="badge badge--accent">PYTHON 3 WARM ZYGOTE</span>
+              <h4 class="arch-zygote__title">Pre-Forked CPython Worker</h4>
+            </div>
+            <span class="mono muted">py_zygote.py</span>
+          </div>
+
+          <p class="arch-zygote__boot">
+            <strong>Hoisted at boot:</strong> Pre-imports common competitive programming stdlib modules, disables <code>.pyc</code> writes,
+            and executes <code>gc.collect(2)</code> + <code>gc.freeze()</code> so forked children share read-only interpreter pages via Copy-on-Write
+            (<strong>~514 KB</strong> avg private memory).
+          </p>
+
+          <div class="arch-stages">
+            <div class="arch-substage">
+              <span class="mono accent-text arch-substage__label">BYTECODE &amp; FORK SAFETY</span>
+              <p>
+                Compiles each <code>driver.py</code> once inside <code>DRIVER_CACHE</code>. Masks <code>SIGCHLD</code> across
+                <code>os.fork()</code> + <code>os.pidfd_open(pid, 0)</code> to eliminate race conditions on sub-millisecond exits.
+              </p>
+            </div>
+            <div class="arch-substage arch-substage--run">
+              <span class="mono accent-text arch-substage__label">DIRECT MODULE EXECUTION</span>
+              <p>
+                Loads <code>solution.py</code> directly into <code>sys.modules["solution"]</code> via <code>types.ModuleType</code>
+                (bypassing <code>runpy</code> and <code>importlib</code>), wires FDs, enters <code>slot_i/run</code>, drops privileges, and executes—cutting
+                cold boot from <strong>~32 ms &rarr; 1.0 ms</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer 3: End-to-End Request Lifecycle -->
+      <div class="arch-band-head">
+        <div>
+          <span class="label">02.3 / LAYER 3</span>
+          <h3 class="arch-band-title">End-to-End Request Lifecycle</h3>
+        </div>
+        <span class="mono muted">POST /evaluate &rarr; JSON VERDICT</span>
+      </div>
+
+      <ol class="lifecycle-list">
+        <li>
+          <span class="lifecycle-num mono accent-text">01</span>
+          <strong class="lifecycle-title">Ingress (<code>POST /evaluate</code>)</strong>
+          <p class="lifecycle-body">Crow HTTP server (<code>8</code> threads, <code>LogLevel::Warning</code>) parses <code>problem_id</code>, <code>language</code>, and <code>code</code> and hands the job to <code>JudgeEngine</code>.</p>
+        </li>
+        <li>
+          <span class="lifecycle-num mono accent-text">02</span>
+          <strong class="lifecycle-title">Slot Acquisition</strong>
+          <p class="lifecycle-body"><code>SlotGuard</code> atomically claims a free bit in <code>SlotPool</code> (e.g., Slot 2, pinned to CPU core 2).</p>
+        </li>
+        <li>
+          <span class="lifecycle-num mono accent-text">03</span>
+          <strong class="lifecycle-title">Source Staging (<code>write_source</code>)</strong>
+          <p class="lifecycle-body">Writes <code>solution.hpp</code> / <code>solution.py</code> into <code>/tmp/crune_box_2</code> and <code>chown</code>s to UID <code>60002</code>. Zygote driver paths are passed in memory, never copied to disk.</p>
+        </li>
+        <li>
+          <span class="lifecycle-num mono accent-text">04</span>
+          <strong class="lifecycle-title">Dispatch &amp; Execution</strong>
+          <p class="lifecycle-body">
+            <strong>C++20:</strong> sends request + <strong>5 FDs</strong> (<code>inputs</code>, <code>stderr</code>, <code>judge_pipe</code>, <code>status_pipe</code>, <code>compile_err_pipe</code>) over <code>cpp_zygote_socks[2]</code>, receiving Stage B&rsquo;s <code>pidfd</code>.
+            <strong>Python 3:</strong> sends request + <strong>4 FDs</strong> over <code>zygote_socks[2]</code> and receives a <code>pidfd</code>.
+            <strong>Fallback (Java, JS, <code>g++</code>):</strong> spawns via <code>clone3(CLONE_NEWPID | CLONE_NEWIPC | CLONE_NEWUTS | CLONE_INTO_CGROUP)</code> + <code>setns(netns)</code>.
+          </p>
+        </li>
+        <li>
+          <span class="lifecycle-num mono accent-text">05</span>
+          <strong class="lifecycle-title">Streaming Verdict (<code>StreamComparator</code>)</strong>
+          <p class="lifecycle-body">Polls <code>judge_pipe[0]</code> (FD 3) against the wall-time deadline and diffs serialized bytes live against expected output. A single byte mismatch triggers instant <code>cgroup.kill</code> (early-stop <code>WA</code>).</p>
+        </li>
+        <li>
+          <span class="lifecycle-num mono accent-text">06</span>
+          <strong class="lifecycle-title">Metrics &amp; Cleanup</strong>
+          <p class="lifecycle-body">Reads <code>memory.peak</code>, <code>cpu.stat</code>, and <code>memory.events</code> from <code>slot_2/run</code> via raw POSIX <code>open()</code>/<code>read()</code>, calls <code>wipe(2)</code> to kill stragglers and scrub <code>/tmp/crune_box_2</code>, releases Slot 2, and returns <code>{ verdict, time_ms, mem_kb }</code>.</p>
+        </li>
+      </ol>
+
+      <!-- Why Warm Reuse Stays Isolated -->
+      <div class="arch-band-head">
+        <div>
+          <span class="label">02.4 / ISOLATION INVARIANT</span>
+          <h3 class="arch-band-title">Why Warm Reuse Stays Isolated</h3>
+        </div>
+        <span class="mono muted">ZERO CROSS-SUBMISSION STATE</span>
+      </div>
+
+      <div class="arch-isolation">
+        <article class="arch-iso-cell">
+          <span class="module__num">I-01</span>
+          <h4 class="arch-iso-title">No Shared Writable State</h4>
+          <p>Every request runs inside a <strong>fresh forked child</strong> of the Zygote, never the Zygote parent itself. Memory writes stay isolated by Copy-on-Write and vanish on exit.</p>
+        </article>
+        <article class="arch-iso-cell">
+          <span class="module__num">I-02</span>
+          <h4 class="arch-iso-title">Privilege Drop Before User Code</h4>
+          <p>Both compile and run clear supplementary groups (<code>setgroups(0, nullptr)</code>), drop to <code>60000 + slot_id</code>, and enforce <code>PR_SET_NO_NEW_PRIVS</code>—aborting (<code>_exit(126)</code>) on any error.</p>
+        </article>
+        <article class="arch-iso-cell">
+          <span class="module__num">I-03</span>
+          <h4 class="arch-iso-title">Cross-Slot &amp; Test Boundaries</h4>
+          <p><code>repository/</code> is <code>0700 root:root</code>, opened only by <code>SandboxManager</code> as <code>root</code> before passing FDs down. Slot <code>tmpfs</code> boxes are <code>0700</code> per UID, scrubbed by <code>wipe()</code> before slot release.</p>
+        </article>
+      </div>
+
+      <!-- Repo Tree + Supported Languages -->
+      <div class="split-panel">
+        <div class="split-panel__col">
+          <div class="panel-head">
+            <span class="label">SOURCE LAYOUT</span>
+            <a href="https://github.com/atharvdubey12/c-rune" target="_blank" rel="noopener noreferrer" class="inline-link mono">Browse repo &#8599;</a>
+          </div>
+          <pre class="tree"><code>CRUNE/
+&#9500;&#9472;&#9472; src/
+&#9474;   &#9500;&#9472;&#9472; main.cpp              # Crow HTTP server (:8080, 8 threads)
+&#9474;   &#9500;&#9472;&#9472; types/
+&#9474;   &#9474;   &#9500;&#9472;&#9472; language.hpp      # Language enum &amp; compile/run configs
+&#9474;   &#9474;   &#9492;&#9472;&#9472; verdict.hpp       # Verdict enum &amp; ExecResult types
+&#9474;   &#9492;&#9472;&#9472; core/
+&#9474;       &#9500;&#9472;&#9472; judge_engine.hpp  # SlotPool, SlotGuard, StreamComparator
+&#9474;       &#9500;&#9472;&#9472; sandbox_manager.hpp # cgroups v2, tmpfs, netns, PCH, IPC
+&#9474;       &#9500;&#9472;&#9472; cpp_zygote.cpp    # Clang 20 + LLVM 20 ORC LLJIT Zygote
+&#9474;       &#9492;&#9472;&#9472; py_zygote.py      # Pre-forked CPython Zygote worker
+&#9492;&#9472;&#9472; src/tester.py             # Load, rate &amp; verdict verify harness</code></pre>
+        </div>
+
+        <div class="split-panel__col">
+          <div class="panel-head">
+            <span class="label">SUPPORTED LANGUAGES</span>
+            <span class="mono muted">language.hpp</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table data-table--compact">
+              <thead>
+                <tr>
+                  <th scope="col">LANGUAGE</th>
+                  <th scope="col">FILES</th>
+                  <th scope="col">PATH</th>
+                  <th scope="col">PEAK / NOTE</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="cell-title">C++20 <span class="muted mono">cpp</span></td>
+                  <td class="mono muted">solution.hpp<br>driver.cpp</td>
+                  <td><span class="badge badge--accent">LLJIT ZYGOTE</span></td>
+                  <td class="mono">9.83 req/s &middot; -O2</td>
+                </tr>
+                <tr>
+                  <td class="cell-title">Python 3 <span class="muted mono">py</span></td>
+                  <td class="mono muted">solution.py<br>driver.py</td>
+                  <td><span class="badge badge--accent">CPY ZYGOTE</span></td>
+                  <td class="mono">680.97 req/s</td>
+                </tr>
+                <tr>
+                  <td class="cell-title">Java <span class="muted mono">java</span></td>
+                  <td class="mono muted">Solution.java<br>Main.java</td>
+                  <td><span class="badge badge--muted">CLONE3</span></td>
+                  <td class="mono muted">javac &rarr; java</td>
+                </tr>
+                <tr>
+                  <td class="cell-title">JavaScript <span class="muted mono">js</span></td>
+                  <td class="mono muted">solution.js<br>driver.js</td>
+                  <td><span class="badge badge--muted">CLONE3</span></td>
+                  <td class="mono muted">node main.js</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 / Pipeline Optimization Log -->
+    <section id="optimizations" class="section" aria-labelledby="opt-title">
+      <div class="section__header section__header--split">
+        <div>
+          <span class="eyebrow">03 / OPTIMIZATION LOG</span>
+          <h2 id="opt-title" class="section__title">From Cold Spawns to Warm Zygotes</h2>
+        </div>
+
+        <div class="filter-group" role="tablist" aria-label="Filter optimization pillars">
+          <button type="button" class="filter-btn is-active" data-opt="all" role="tab" aria-selected="true">ALL</button>
+          <button type="button" class="filter-btn" data-opt="cpp" role="tab" aria-selected="false">C++20</button>
+          <button type="button" class="filter-btn" data-opt="py" role="tab" aria-selected="false">PYTHON 3</button>
+          <button type="button" class="filter-btn" data-opt="os" role="tab" aria-selected="false">OS &amp; KERNEL</button>
+          <button type="button" class="filter-btn" data-opt="judge" role="tab" aria-selected="false">JUDGING</button>
+          <button type="button" class="filter-btn" data-opt="sec" role="tab" aria-selected="false">SECURITY</button>
+        </div>
+      </div>
+
+      <!-- 1. C++20 Execution Progression -->
+      <div class="opt-block" data-opt-block="cpp">
+        <div class="opt-block__head">
+          <div>
+            <span class="label">03.1 / C++20 EXECUTION</span>
+            <h3 class="opt-block__title">Cold <code>g++</code> &rarr; In-Memory LLVM 20 ORC <code>LLJIT</code></h3>
+          </div>
+          <span class="mono accent-text opt-delta">5&times; THROUGHPUT &middot; &minus;52.4% RUN MEM</span>
+        </div>
+
+        <div class="opt-stages">
+          <article class="opt-stage">
+            <div class="opt-stage__top">
+              <span class="badge badge--muted">STAGE 0 &middot; BASELINE</span>
+              <span class="mono muted">g++ -O2 + GNU ld</span>
+            </div>
+            <h4 class="opt-stage__title">Cold Shell Spawn, No PCH</h4>
+            <p class="opt-stage__body">
+              Every submission spawned <code>/bin/sh</code> &rarr; <code>g++</code> &rarr; <code>cc1plus</code> &rarr; single-threaded GNU <code>ld</code>,
+              re-parsed STL headers from disk, wrote an ELF binary to disk, and booted <code>ld-linux.so</code> inside the run cgroup.
+            </p>
+            <div class="opt-stage__metrics mono">
+              <div class="opt-metric">
+                <span class="muted">THROUGHPUT</span>
+                <strong>~1.95 req/s</strong>
+              </div>
+              <div class="opt-metric">
+                <span class="muted">COMPILE + LINK</span>
+                <strong>~650 ms+</strong>
+              </div>
+            </div>
+            <span class="opt-bar"><i class="opt-bar__muted" style="width: 19.8%"></i></span>
+          </article>
+
+          <article class="opt-stage">
+            <div class="opt-stage__top">
+              <span class="badge badge--muted">STAGE 1 &middot; TOOLCHAIN</span>
+              <span class="mono muted">g++ + RAM PCH + lld</span>
+            </div>
+            <h4 class="opt-stage__title">Direct <code>clone3()</code> &amp; Precompiled STL</h4>
+            <p class="opt-stage__body">
+              Bypassed <code>std::system()</code> with direct <code>clone3()</code>/<code>execvp()</code>,
+              precompiled a 16-header C++20 STL subset into <code>/dev/shm/crune_pch.hpp.gch</code>,
+              and swapped GNU <code>ld</code> for <code>-fuse-ld=lld</code>.
+            </p>
+            <div class="opt-stage__metrics mono">
+              <div class="opt-metric">
+                <span class="muted">C=4 / C=32 MED</span>
+                <strong>6.34 / 8.05 req/s</strong>
+              </div>
+              <div class="opt-metric">
+                <span class="muted">P95 (C=4) / MEM</span>
+                <strong>916.7 ms &middot; 538 KB</strong>
+              </div>
+            </div>
+            <span class="opt-bar"><i class="opt-bar__dim" style="width: 81.9%"></i></span>
+          </article>
+
+          <article class="opt-stage opt-stage--peak">
+            <div class="opt-stage__top">
+              <span class="badge badge--accent">STAGE 2 &middot; CURRENT</span>
+              <span class="mono accent-text">Clang 20 + ORC LLJIT</span>
+            </div>
+            <h4 class="opt-stage__title">Per-Slot Embedded JIT Zygotes</h4>
+            <p class="opt-stage__body">
+              Eliminated compiler spawning, disk ELF writes, and <code>ld-linux.so</code> boot. Warm <code>cpp_zygote</code> keeps LLVM 20's x86-64 target,
+              <code>LLJIT</code>, and RAM Clang 20 PCH (<code>-fno-pch-timestamp</code>, no <code>stat()</code>).
+              Stage A compiles C++20 <code>-O2</code> in <code>InMemoryFileSystem</code> (<code>~2.3 ms</code> setup, <code>~188 ms</code> frontend+O2, <code>~18 ms</code> backend);
+              Stage B forks CoW into clean <code>run_cg</code> and skips <code>jit.initialize()</code> without <code>llvm.global_ctors</code>.
+            </p>
+            <div class="opt-stage__metrics mono">
+              <div class="opt-metric">
+                <span class="muted">C=4 / C=8 / C=32</span>
+                <strong class="accent-text">8.68 / 9.40 / 9.58 req/s</strong>
+              </div>
+              <div class="opt-metric">
+                <span class="muted">PEAK / RUN MEM</span>
+                <strong class="accent-text">9.83 req/s &middot; 256 KB</strong>
+              </div>
+            </div>
+            <span class="opt-bar"><i class="opt-bar__accent" style="width: 100%"></i></span>
+          </article>
+        </div>
+      </div>
+
+      <!-- 2. Python 3 Execution Progression -->
+      <div class="opt-block" data-opt-block="py">
+        <div class="opt-block__head">
+          <div>
+            <span class="label">03.2 / PYTHON 3 EXECUTION</span>
+            <h3 class="opt-block__title">Cold Interpreter Boot &rarr; Hardened Per-Slot Zygotes</h3>
+          </div>
+          <span class="mono accent-text opt-delta">17.2&times; PEAK &middot; 1.0 MS EXEC</span>
+        </div>
+
+        <div class="opt-stages">
+          <article class="opt-stage">
+            <div class="opt-stage__top">
+              <span class="badge badge--muted">BEFORE &middot; COLD</span>
+              <span class="mono muted">clone3 + execvp</span>
+            </div>
+            <h4 class="opt-stage__title">Fresh CPython Process per Run</h4>
+            <p class="opt-stage__body">
+              Every submission forked and <code>execvp()</code>'d a fresh <code>python3</code> process,
+              paying ~32 ms of interpreter startup and standard library imports before running a single line of user code.
+            </p>
+            <div class="opt-stage__metrics mono">
+              <div class="opt-metric">
+                <span class="muted">THROUGHPUT</span>
+                <strong>39.59 req/s</strong>
+              </div>
+              <div class="opt-metric">
+                <span class="muted">EXEC AVG</span>
+                <strong>~32 ms</strong>
+              </div>
+            </div>
+            <span class="opt-bar"><i class="opt-bar__muted" style="width: 5.8%"></i></span>
+          </article>
+
+          <article class="opt-stage">
+            <div class="opt-stage__top">
+              <span class="badge badge--muted">MID-STAGE &middot; DAEMON</span>
+              <span class="mono muted">1 Zygote (runpy)</span>
+            </div>
+            <h4 class="opt-stage__title">Single Shared Zygote</h4>
+            <p class="opt-stage__body">
+              Pre-forked one CPython daemon to amortize interpreter boot—still bottlenecked by a global mutex,
+              <code>runpy</code> overhead, and CoW page dirtiness caused by Python's garbage collector.
+            </p>
+            <div class="opt-stage__metrics mono">
+              <div class="opt-metric">
+                <span class="muted">THROUGHPUT</span>
+                <strong>115.77 req/s</strong>
+              </div>
+              <div class="opt-metric">
+                <span class="muted">EXEC / MEM AVG</span>
+                <strong>14.6 ms &middot; 2731 KB</strong>
+              </div>
+            </div>
+            <span class="opt-bar"><i class="opt-bar__dim" style="width: 17%"></i></span>
+          </article>
+
+          <article class="opt-stage opt-stage--peak">
+            <div class="opt-stage__top">
+              <span class="badge badge--accent">AFTER &middot; CURRENT</span>
+              <span class="mono accent-text">py_zygote.py (N slots)</span>
+            </div>
+            <h4 class="opt-stage__title">Hardened Per-Slot Zygotes</h4>
+            <p class="opt-stage__body">
+              One persistent Zygote per core slot over <code>AF_UNIX</code> <code>SOCK_SEQPACKET</code> (<code>SCM_RIGHTS</code> FD passing +
+              <code>SIGCHLD</code>-masked <code>pidfd_open()</code>). Hoisted core pinning, <code>setns()</code>, and <code>chdir()</code> to boot;
+              froze stdlib pages with <code>gc.collect(2)</code> + <code>gc.freeze()</code>; cached <code>driver.py</code> bytecode in RAM;
+              switched output to raw <code>os.write(3, ...)</code>; and set Crow to <code>LogLevel::Warning</code>.
+            </p>
+            <div class="opt-stage__metrics mono">
+              <div class="opt-metric">
+                <span class="muted">MEDIAN / PEAK</span>
+                <strong class="accent-text">626.03 / 680.97 req/s</strong>
+              </div>
+              <div class="opt-metric">
+                <span class="muted">EXEC / MEM / P95</span>
+                <strong class="accent-text">1.0 ms &middot; 514 KB &middot; 25.7 ms</strong>
+              </div>
+            </div>
+            <span class="opt-bar"><i class="opt-bar__accent" style="width: 100%"></i></span>
+          </article>
+        </div>
+      </div>
+
+      <!-- 3. Sandbox & OS Primitives Table -->
+      <div class="opt-block" data-opt-block="os">
+        <div class="opt-block__head">
+          <div>
+            <span class="label">03.3 / SANDBOX &amp; OS PRIMITIVES</span>
+            <h3 class="opt-block__title">Eliminating Kernel &amp; Syscall Churn</h3>
+          </div>
+          <span class="mono muted">BEFORE &rarr; AFTER</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table opt-table">
+            <thead>
+              <tr>
+                <th scope="col">SUBSYSTEM</th>
+                <th scope="col">BEFORE</th>
+                <th scope="col">AFTER</th>
+                <th scope="col">IMPACT</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-title">Slot Scheduling</td>
+                <td class="opt-cell-muted">Mutex-locked worker queue / polling</td>
+                <td>Lock-free <code>std::atomic&lt;uint64_t&gt;</code> bitmask (<code>SlotPool</code> + <code>slot_mask.wait()</code>)</td>
+                <td class="opt-impact">Zero lock contention; 320,000 acquisitions, 0 collisions</td>
+              </tr>
+              <tr>
+                <td class="cell-title">Network Isolation</td>
+                <td class="opt-cell-muted"><code>CLONE_NEWNET</code> per submission</td>
+                <td>Persistent empty <code>netns</code> per slot entered via <code>setns()</code></td>
+                <td class="opt-impact">Eliminates kernel <code>netns</code> teardown stalls under burst load</td>
+              </tr>
+              <tr>
+                <td class="cell-title">Cgroup Lifecycle</td>
+                <td class="opt-cell-muted"><code>mkdir</code>/<code>rmdir</code> both <code>compile</code> and <code>run</code> cgroups every request</td>
+                <td>Persistent <code>slot_i/compile</code> (drained via <code>cgroup.kill</code>); fresh <code>slot_i/run</code> only for clean <code>memory.peak</code>/<code>cpu.stat</code></td>
+                <td class="opt-impact">Cuts cgroup directory churn and <code>usleep()</code> polling in half</td>
+              </tr>
+              <tr>
+                <td class="cell-title">Hot-Path I/O</td>
+                <td class="opt-cell-muted">C++ <code>std::fstream</code>, <code>std::filesystem</code>, per-request Crow info logs</td>
+                <td>Raw POSIX <code>open()</code>/<code>read()</code>/<code>write()</code>, <code>opendir()</code>/<code>unlinkat()</code>, in-memory driver cache, <code>LogLevel::Warning</code></td>
+                <td class="opt-impact">Removes heap allocations and synchronous logging bottlenecks</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. Output Judging + 5. Security Hardening Diffs -->
+      <div class="opt-diffs" id="opt-diffs">
+        <article class="opt-diff" data-opt-block="judge">
+          <div class="opt-block__head opt-block__head--compact">
+            <div>
+              <span class="label">03.4 / OUTPUT JUDGING</span>
+              <h3 class="opt-block__title">Disk Buffering &rarr; Streaming FD 3</h3>
+            </div>
+            <span class="badge badge--accent">ZERO DISK I/O</span>
+          </div>
+
+          <div class="diff-rows">
+            <div class="diff-row diff-row--before">
+              <span class="label">BEFORE</span>
+              <p>
+                Drivers wrote full outputs to <code>stdout.txt</code> on disk; the judge waited for the entire run to finish,
+                read the file back, and diffed strings—wasting CPU on Wrong Answer submissions and risking output-limit abuse.
+              </p>
+            </div>
+            <div class="diff-row diff-row--after">
+              <span class="label accent-text">AFTER</span>
+              <p>
+                Drivers stream serialized testcase outputs over <strong>FD 3</strong> directly into <code>StreamComparator</code>,
+                which compares bytes as they arrive via <code>poll()</code>. The moment a byte mismatches, C-RUNE fires
+                <code>cgroup.kill</code> on <code>slot_i/run</code> for an instant early-stop <code>WA</code> with zero disk I/O.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <article class="opt-diff" data-opt-block="sec">
+          <div class="opt-block__head opt-block__head--compact">
+            <div>
+              <span class="label">03.5 / SECURITY &amp; ISOLATION</span>
+              <h3 class="opt-block__title">Hardening Both Compile &amp; Run</h3>
+            </div>
+            <span class="badge badge--accent">ROOT-FREE</span>
+          </div>
+
+          <div class="diff-rows">
+            <div class="diff-row diff-row--before">
+              <span class="label">BEFORE</span>
+              <p>
+                Compilers ran as <code>root</code> on shared paths, leaving compile-time exfiltration vectors
+                (<code>#include "/etc/shadow"</code> or <code>#include "&lt;path&gt;/outputs.txt"</code>) open.
+              </p>
+            </div>
+            <div class="diff-row diff-row--after">
+              <span class="label accent-text">AFTER</span>
+              <p>
+                Both <code>cpp_zygote</code> (Stage A) and fallback <code>compile()</code> enter the <code>compile</code> cgroup
+                (<code>512 MB</code> RAM, <code>0</code> swap, <code>64</code> PIDs), drop to slot UID/GID (<code>60000 + slot_id</code>) with
+                <code>setgroups(0, nullptr)</code> + <code>PR_SET_NO_NEW_PRIVS</code> <strong>before</strong> reading <code>solution.hpp</code>,
+                and cap diagnostics at <code>16 KB</code>. <code>repository/</code> is <code>root:root</code> (<code>0700</code>), slot
+                <code>tmpfs</code> boxes are <code>0700</code> per-slot UID. Both <code>#include "/etc/shadow"</code> (<code>CE</code>) and
+                <code>open(".../outputs.txt")</code> (<code>RE</code>) are blocked with zero data leaked.
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 04 / Benchmarks -->
+    <section id="benchmarks" class="section" aria-labelledby="bench-title">
+      <div class="section__header section__header--split">
+        <div>
+          <span class="eyebrow">04 / BENCHMARKS</span>
+          <h2 id="bench-title" class="section__title">Measured Latency &amp; Throughput</h2>
+        </div>
+
+        <div class="filter-group" role="tablist" aria-label="Benchmark datasets">
+          <button type="button" class="filter-btn is-active" data-bench="cpp-sustained" role="tab" aria-selected="true">C++20 SUSTAINED</button>
+          <button type="button" class="filter-btn" data-bench="cpp-breakdown" role="tab" aria-selected="false">JIT BREAKDOWN</button>
+          <button type="button" class="filter-btn" data-bench="python" role="tab" aria-selected="false">PYTHON 3</button>
+          <button type="button" class="filter-btn" data-bench="verify" role="tab" aria-selected="false">VERIFICATION</button>
+        </div>
+      </div>
+
+      <div class="env-bar mono">
+        <span>ENV: 4 LOGICAL CPUS (2 PHYSICAL, 11TH-GEN INTEL CORE i3)</span>
+        <span>UBUNTU 24.04 LTS / WSL2 (LINUX 6.6.87.2)</span>
+        <span>METHOD: 5s WARMUP + 5 &times; 30s SUSTAINED</span>
+      </div>
+
+      <!-- Tab 1: C++20 Sustained -->
+      <div class="bench-panel is-active" data-bench-panel="cpp-sustained">
+        <div class="bench-chart">
+          <div class="chart-head">
+            <span class="label">MEDIAN THROUGHPUT (REQ/S) &mdash; TWO SUM (<code>std::unordered_map</code>, -O2)</span>
+            <div class="legend mono">
+              <span><i class="swatch swatch--accent"></i> LLVM 20 ORC LLJIT Zygote</span>
+              <span><i class="swatch swatch--muted"></i> g++ 13.3 + lld + RAM PCH</span>
+            </div>
+          </div>
+
+          <div class="bar-group">
+            <div class="bar-row">
+              <span class="bar-label mono">c=4</span>
+              <div class="bar-tracks">
+                <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 86.8%"></span><span class="bar-val mono">8.68 (+36.9%)</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 63.4%"></span><span class="bar-val mono muted">6.34</span></div>
+              </div>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label mono">c=8</span>
+              <div class="bar-tracks">
+                <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 94.0%"></span><span class="bar-val mono">9.40 (+43.1%)</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 65.7%"></span><span class="bar-val mono muted">6.57</span></div>
+              </div>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label mono">c=16</span>
+              <div class="bar-tracks">
+                <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 94.8%"></span><span class="bar-val mono">9.48 (+33.5%)</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 71.0%"></span><span class="bar-val mono muted">7.10</span></div>
+              </div>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label mono">c=32</span>
+              <div class="bar-tracks">
+                <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 95.8%"></span><span class="bar-val mono">9.58 (+19.0%)</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 80.5%"></span><span class="bar-val mono muted">8.05</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">CONCURRENCY</th>
+                <th scope="col">MEDIAN RPS</th>
+                <th scope="col">RANGE (5 RUNS)</th>
+                <th scope="col">P50</th>
+                <th scope="col">P95</th>
+                <th scope="col">P99</th>
+                <th scope="col">EXEC AVG</th>
+                <th scope="col" class="align-right">MEM AVG</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">c=4</td>
+                <td class="mono strong accent-text">8.68 req/s</td>
+                <td class="mono muted">8.22&ndash;8.92</td>
+                <td class="mono">450.2 ms</td>
+                <td class="mono">561.7 ms</td>
+                <td class="mono">609.2 ms</td>
+                <td class="mono">3.3 ms</td>
+                <td class="mono align-right">268 KB</td>
+              </tr>
+              <tr>
+                <td class="mono">c=8</td>
+                <td class="mono strong accent-text">9.40 req/s</td>
+                <td class="mono muted">8.59&ndash;9.69</td>
+                <td class="mono">828.1 ms</td>
+                <td class="mono">1308.6 ms</td>
+                <td class="mono">1657.0 ms</td>
+                <td class="mono">3.2 ms</td>
+                <td class="mono align-right">262 KB</td>
+              </tr>
+              <tr>
+                <td class="mono">c=16</td>
+                <td class="mono strong accent-text">9.48 req/s</td>
+                <td class="mono muted">9.38&ndash;9.73</td>
+                <td class="mono">1608.6 ms</td>
+                <td class="mono">2883.0 ms</td>
+                <td class="mono">3481.9 ms</td>
+                <td class="mono">3.0 ms</td>
+                <td class="mono align-right">265 KB</td>
+              </tr>
+              <tr>
+                <td class="mono">c=32</td>
+                <td class="mono strong accent-text">9.58 req/s</td>
+                <td class="mono muted">8.46&ndash;9.83</td>
+                <td class="mono">3037.8 ms</td>
+                <td class="mono">4949.3 ms</td>
+                <td class="mono">5709.0 ms</td>
+                <td class="mono">3.0 ms</td>
+                <td class="mono align-right">261 KB</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note mono muted">
+          Peak single sustained 30s run: 9.83 req/s at c=32 #4 (run #5 dipped to 8.46 req/s due to mobile CPU thermal throttling after ~10 min load).
+        </p>
+      </div>
+
+      <!-- Tab 2: C++20 Breakdown -->
+      <div class="bench-panel" data-bench-panel="cpp-breakdown" hidden>
+        <div class="bench-chart">
+          <div class="chart-head">
+            <span class="label">SINGLE-CORE <code>cpp_zygote</code> COMPILE BREAKDOWN (~208 ms, LLVM 20)</span>
+            <span class="mono accent-text">&minus;5.5% VS LLVM 18 (~220 ms)</span>
+          </div>
+
+          <div class="stacked-bar" role="img" aria-label="Compile time breakdown: setup 1%, frontend and O2 90%, JIT backend 9%">
+            <span class="seg seg--setup" style="width: 3%" title="setup ~2.3 ms (~1%)"></span>
+            <span class="seg seg--frontend" style="width: 88%" title="frontend + O2 ~188 ms (~90%)">FRONTEND + O2 (~188 ms &middot; 90%)</span>
+            <span class="seg seg--backend" style="width: 9%" title="jit_backend ~18 ms (~9%)">9%</span>
+          </div>
+
+          <div class="stat-trio">
+            <div class="stat-trio__cell">
+              <span class="label">SETUP (~1%)</span>
+              <strong class="mono">~2.3 ms</strong>
+              <span class="muted micro">compile_cg join, priv drop, InMemoryVFS</span>
+            </div>
+            <div class="stat-trio__cell">
+              <span class="label">FRONTEND + O2 (~90%)</span>
+              <strong class="mono accent-text">~188 ms</strong>
+              <span class="muted micro">Clang Sema, unordered_map, LLVM -O2 passes</span>
+            </div>
+            <div class="stat-trio__cell">
+              <span class="label">JIT BACKEND (~9%)</span>
+              <strong class="mono">~18.0 ms</strong>
+              <span class="muted micro">x86-64 ISel, regalloc, in-memory relocation</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">OPEN-LOOP METRIC (<code>rate=6/s</code>)</th>
+                <th scope="col">ACHIEVED</th>
+                <th scope="col">P50</th>
+                <th scope="col">P95</th>
+                <th scope="col">P99</th>
+                <th scope="col">EXEC AVG</th>
+                <th scope="col" class="align-right">RUN MEM</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-title">Target 6 req/s (5 runs)</td>
+                <td class="mono strong accent-text">5.98 req/s</td>
+                <td class="mono">293.1 ms</td>
+                <td class="mono">365.4 ms</td>
+                <td class="mono">501.7 ms</td>
+                <td class="mono">1.5 ms</td>
+                <td class="mono align-right">256 KB</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Python 3 Progression -->
+      <div class="bench-panel" data-bench-panel="python" hidden>
+        <div class="bench-chart">
+          <div class="chart-head">
+            <span class="label">PYTHON 3 OPTIMIZATION PROGRESSION (100 REQ, 100/100 AC)</span>
+            <span class="mono accent-text">17.20&times; PEAK GAIN</span>
+          </div>
+
+          <div class="bar-group">
+            <div class="bar-row bar-row--wide">
+              <span class="bar-label mono">Cold clone3</span>
+              <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 5.8%"></span><span class="bar-val mono muted">39.59 req/s</span></div>
+            </div>
+            <div class="bar-row bar-row--wide">
+              <span class="bar-label mono">1 Zygote (runpy)</span>
+              <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 17.0%"></span><span class="bar-val mono muted">115.77 req/s</span></div>
+            </div>
+            <div class="bar-row bar-row--wide">
+              <span class="bar-label mono">+ os.write(3)</span>
+              <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 19.2%"></span><span class="bar-val mono muted">130.40 req/s</span></div>
+            </div>
+            <div class="bar-row bar-row--wide">
+              <span class="bar-label mono">+ Bytecode cache</span>
+              <div class="bar-track"><span class="bar-fill bar-fill--dim" style="width: 38.8%"></span><span class="bar-val mono">264.30 req/s</span></div>
+            </div>
+            <div class="bar-row bar-row--wide">
+              <span class="bar-label mono">+ LogLevel::Warn</span>
+              <div class="bar-track"><span class="bar-fill bar-fill--dim" style="width: 50.4%"></span><span class="bar-val mono">342.92 req/s</span></div>
+            </div>
+            <div class="bar-row bar-row--wide">
+              <span class="bar-label mono">+ Per-slot (cold)</span>
+              <div class="bar-track"><span class="bar-fill bar-fill--dim" style="width: 54.3%"></span><span class="bar-val mono">369.63 req/s</span></div>
+            </div>
+            <div class="bar-row bar-row--wide">
+              <span class="bar-label mono accent-text">Hardened (warm)</span>
+              <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 100%"></span><span class="bar-val mono strong">680.97 req/s</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">CONFIGURATION</th>
+                <th scope="col">TOTAL</th>
+                <th scope="col">RPS</th>
+                <th scope="col">E2E AVG</th>
+                <th scope="col">E2E P95</th>
+                <th scope="col">EXEC AVG</th>
+                <th scope="col" class="align-right">MEM AVG</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Pre-Zygote (cold <code>clone3</code>)</td>
+                <td class="mono muted">~2.53 s</td>
+                <td class="mono muted">39.59</td>
+                <td class="mono muted">&mdash;</td>
+                <td class="mono muted">&mdash;</td>
+                <td class="mono muted">~32 ms</td>
+                <td class="mono muted align-right">&mdash;</td>
+              </tr>
+              <tr>
+                <td>Single Zygote (<code>runpy</code>)</td>
+                <td class="mono">0.86 s</td>
+                <td class="mono">115.77</td>
+                <td class="mono">81.2 ms</td>
+                <td class="mono">181.9 ms</td>
+                <td class="mono">14.6 ms</td>
+                <td class="mono align-right">2731 KB</td>
+              </tr>
+              <tr>
+                <td>Single Zygote + raw <code>os.write(3)</code></td>
+                <td class="mono">0.77 s</td>
+                <td class="mono">130.40</td>
+                <td class="mono">67.3 ms</td>
+                <td class="mono">173.8 ms</td>
+                <td class="mono">13.3 ms</td>
+                <td class="mono align-right">2674 KB</td>
+              </tr>
+              <tr>
+                <td>+ Bytecode cache + raw POSIX</td>
+                <td class="mono">0.38 s</td>
+                <td class="mono">264.30</td>
+                <td class="mono">35.5 ms</td>
+                <td class="mono">141.5 ms</td>
+                <td class="mono">1.2 ms</td>
+                <td class="mono align-right">505 KB</td>
+              </tr>
+              <tr>
+                <td>+ <code>crow::LogLevel::Warning</code></td>
+                <td class="mono">0.29 s</td>
+                <td class="mono">342.92</td>
+                <td class="mono">27.7 ms</td>
+                <td class="mono">137.7 ms</td>
+                <td class="mono">1.0 ms</td>
+                <td class="mono align-right">505 KB</td>
+              </tr>
+              <tr>
+                <td>+ Per-Slot Zygotes (cold batch)</td>
+                <td class="mono">0.27 s</td>
+                <td class="mono">369.63</td>
+                <td class="mono">24.9 ms</td>
+                <td class="mono">124.8 ms</td>
+                <td class="mono">1.1 ms</td>
+                <td class="mono align-right">523 KB</td>
+              </tr>
+              <tr class="row-highlight">
+                <td class="cell-title">+ Hardened Per-Slot Zygotes (best/10)</td>
+                <td class="mono strong">0.15 s</td>
+                <td class="mono strong accent-text">680.97</td>
+                <td class="mono strong">13.6 ms</td>
+                <td class="mono strong">25.7 ms</td>
+                <td class="mono strong">1.0 ms</td>
+                <td class="mono strong align-right">514 KB</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4: Verification & Comparison -->
+      <div class="bench-panel" data-bench-panel="verify" hidden>
+        <div class="split-panel split-panel--no-top">
+          <div class="split-panel__col">
+            <div class="panel-head">
+              <span class="label">SHUFFLED CONCURRENCY VERIFY</span>
+              <span class="badge badge--accent">100% PASS</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table data-table--compact">
+                <thead>
+                  <tr>
+                    <th scope="col">SUITE</th>
+                    <th scope="col">VERDICTS TESTED</th>
+                    <th scope="col" class="align-right">RESULT</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="cell-title">C++20</td>
+                    <td class="mono muted">AC, WA, TLE, MLE, RE, CE &times; 10</td>
+                    <td class="mono strong accent-text align-right">60 / 60 PASS</td>
+                  </tr>
+                  <tr>
+                    <td class="cell-title">Python 3</td>
+                    <td class="mono muted">AC, WA, TLE, MLE, RE &times; 10</td>
+                    <td class="mono strong accent-text align-right">50 / 50 PASS</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="split-panel__col">
+            <div class="panel-head">
+              <span class="label">QUALITATIVE COMPARISON</span>
+              <span class="mono muted">ARCHITECTURAL</span>
+            </div>
+            <div class="stack-notes">
+              <div class="note-item">
+                <strong class="note-item__title">vs. Stock Judge0 CE</strong>
+                <p>Eliminates Rails, PostgreSQL, Redis/Resque queueing, Ruby stdout post-processing, and legacy cgroup v1 workarounds. (~5&times; faster than unoptimized ~1.95 req/s baseline on C++20 -O2.)</p>
+              </div>
+              <div class="note-item">
+                <strong class="note-item__title">vs. Direct ioi/isolate CLI Wrapper</strong>
+                <p>Eliminates per-stage <code>setuid</code> CLI spawns (<code>--init</code>, <code>--run</code>, <code>--cleanup</code>), ephemeral <code>netns</code> teardown churn, disk ELF writes, and cold interpreter boot.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 / Security & Sandbox Hardening -->
+    <section id="security" class="section security" aria-labelledby="sec-title">
+      <div class="security__left">
+        <span class="eyebrow">05 / SECURITY &amp; HARDENING</span>
+        <h2 id="sec-title" class="section__title">Privilege &amp; Resource Boundaries</h2>
+        <p class="lead lead--narrow">
+          Compilers never run as <code>root</code>. Both Stage A of <code>cpp_zygote</code> and the fallback
+          <code>compile()</code> path drop privileges <strong>before</strong> opening <code>solution.hpp</code>.
+        </p>
+
+        <div class="callout">
+          <span class="label">DESIGN PRIORITY NOTICE</span>
+          <p>
+            C-RUNE enforces strict cgroups v2, empty namespace, and privilege-drop boundaries while intentionally omitting
+            read-only bind-mount matrices and <code>pivot_root</code> jails for minimum syscall overhead.
+            Keep <code>repository/</code> and host secrets <code>chmod 700</code> root-only.
+          </p>
+        </div>
+      </div>
+
+      <div class="security__right">
+        <div class="sec-grid">
+          <div class="sec-item">
+            <span class="module__num">S-01</span>
+            <h3>Sandboxed Compilation</h3>
+            <p>Enters <code>slot_i/compile</code> cgroup (<code>512 MB</code> RAM, <code>0</code> swap, <code>64</code> PIDs), inherits empty <code>netns</code>, and caps diagnostics at <code>16 KB</code>.</p>
+          </div>
+          <div class="sec-item">
+            <span class="module__num">S-02</span>
+            <h3>Checked Privilege Drop</h3>
+            <p>Clears supplementary groups (<code>setgroups</code>), drops to slot UID/GID <code>60000 + slot_id</code>, and sets <code>PR_SET_NO_NEW_PRIVS</code>—aborting (<code>_exit(126)</code>) on failure.</p>
+          </div>
+          <div class="sec-item">
+            <span class="module__num">S-03</span>
+            <h3>Cross-Slot &amp; Test Isolation</h3>
+            <p><code>repository/</code> is <code>root:root</code> (<code>0700</code>); descriptors open as root prior to drop. Each slot's <code>tmpfs</code> box is <code>0700</code> owned by its dedicated UID.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table data-table--compact">
+            <thead>
+              <tr>
+                <th scope="col">VERIFIED EXPLOIT VECTOR</th>
+                <th scope="col">VERDICT</th>
+                <th scope="col">OBSERVED OUTCOME</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">C++ <code>#include "/etc/shadow"</code></td>
+                <td><span class="badge badge--accent">CE</span></td>
+                <td class="mono muted">Permission denied / not found (zero content leaked)</td>
+              </tr>
+              <tr>
+                <td class="mono">Py <code>open(".../repository/1/outputs.txt")</code></td>
+                <td><span class="badge badge--accent">RE</span></td>
+                <td class="mono muted">PermissionError: [Errno 13] Permission denied</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 / Build, Run & API -->
+    <section id="build" class="section build" aria-labelledby="build-title">
+      <!-- Dual-API Overview & /submit Async Pipeline Diagram -->
+      <div class="api-band">
+        <div class="api-band__head">
+          <div>
+            <span class="eyebrow">06 / DUAL API ARCHITECTURE</span>
+            <h2 class="section__title">Sync Overhead vs. Burst Scale</h2>
+          </div>
+          <span class="mono muted">2 ENDPOINTS &middot; /evaluate &amp; /submit</span>
+        </div>
+
+        <div class="api-modes">
+          <article class="api-mode">
+            <div class="api-mode__top">
+              <span class="badge badge--muted">SYNC PIPELINE</span>
+              <span class="mono muted">LOW TRAFFIC</span>
+            </div>
+            <h3 class="api-mode__path"><code>POST /evaluate</code></h3>
+            <p class="api-mode__desc">
+              Pound for pound (per submission), the sync pipeline delivers the <strong>lowest end-to-end time</strong>
+              by executing inline on the server with zero queue hop&mdash;but it <strong>cannot handle high-volume traffic</strong>,
+              so reserve it for low-traffic workloads.
+            </p>
+            <dl class="api-mode__specs mono">
+              <div>
+                <dt>PER SUBMISSION</dt>
+                <dd class="accent-text">LOWEST E2E LATENCY</dd>
+              </div>
+              <div>
+                <dt>VOLUME LIMIT</dt>
+                <dd>LOW TRAFFIC ONLY</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="api-mode api-mode--async">
+            <div class="api-mode__top">
+              <span class="badge badge--accent">ASYNC PIPELINE</span>
+              <span class="mono accent-text">HIGH-VOLUME BURST</span>
+            </div>
+            <h3 class="api-mode__path"><code>POST /submit</code></h3>
+            <p class="api-mode__desc">
+              <strong>Slower per submission</strong> due to Redis queueing, worker dispatch, and the callback hop&mdash;but
+              engineered to absorb a <strong>huge volume of concurrent submissions</strong> at scale without stalling ingress.
+            </p>
+            <dl class="api-mode__specs mono">
+              <div>
+                <dt>PER SUBMISSION</dt>
+                <dd>SLOWER (QUEUE + CALLBACK)</dd>
+              </div>
+              <div>
+                <dt>VOLUME LIMIT</dt>
+                <dd class="accent-text">HUGE CONCURRENCY</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+
+        <!-- /evaluate Sync Flow Diagram -->
+        <div class="async-flow sync-flow" aria-label="Synchronous /evaluate pipeline diagram">
+          <div class="flow-head">
+            <span class="label async-flow__label">/EVALUATE SYNC PIPELINE</span>
+            <span class="mono muted">CLIENT &harr; C-RUNE SERVER &middot; SINGLE HTTP CONNECTION</span>
+          </div>
+
+          <div class="sync-flow__row">
+            <div class="async-node">
+              <span class="async-node__idx mono">01</span>
+              <strong class="async-node__name">Client</strong>
+              <span class="async-node__meta mono">holds connection open</span>
+            </div>
+
+            <div class="sync-conn mono" aria-hidden="true">
+              <span class="sync-conn__dir">POST /evaluate &rarr;</span>
+              <span class="sync-conn__bar"></span>
+              <span class="sync-conn__dir sync-conn__dir--ret">&larr; JSON verdict (inline)</span>
+            </div>
+
+            <div class="async-node async-node--worker">
+              <span class="async-node__idx mono">02</span>
+              <strong class="async-node__name">C-RUNE Server</strong>
+              <span class="async-node__meta mono">execute &amp; judge inline</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- /submit Async Flow Diagram -->
+        <div class="async-flow" aria-label="Asynchronous /submit pipeline diagram">
+          <div class="flow-head">
+            <span class="label async-flow__label">/SUBMIT ASYNC PIPELINE</span>
+            <span class="mono muted">DECOUPLED QUEUE &middot; BURST SCALE</span>
+          </div>
+
+          <div class="async-flow__row">
+            <div class="async-node">
+              <span class="async-node__idx mono">01</span>
+              <strong class="async-node__name">Client</strong>
+              <span class="async-node__meta mono">POST /submit</span>
+            </div>
+
+            <div class="async-conn mono" aria-hidden="true">
+              <span>REQUEST</span>
+              <i>&rarr;</i>
+            </div>
+
+            <div class="async-node">
+              <span class="async-node__idx mono">02</span>
+              <strong class="async-node__name">API Node</strong>
+              <span class="async-node__meta mono">enqueue job</span>
+            </div>
+
+            <div class="async-conn mono" aria-hidden="true">
+              <span>PUSH</span>
+              <i>&rarr;</i>
+            </div>
+
+            <div class="async-node async-node--queue">
+              <span class="async-node__idx mono">03</span>
+              <strong class="async-node__name">Redis Queue</strong>
+              <span class="async-node__meta mono">burst buffer</span>
+            </div>
+
+            <div class="async-conn mono" aria-hidden="true">
+              <span>DEQUEUE</span>
+              <i>&rarr;</i>
+            </div>
+
+            <div class="async-node async-node--worker">
+              <span class="async-node__idx mono">04</span>
+              <strong class="async-node__name">Worker Node</strong>
+              <span class="async-node__meta mono">execute &amp; judge</span>
+            </div>
+          </div>
+
+          <div class="async-return" aria-hidden="true">
+            <div class="async-return__rail">
+              <span class="async-return__pulse"></span>
+              <span class="async-return__tag mono">&larr; HTTP UPDATE (VERDICT) BACK TO CLIENT</span>
+            </div>
+          </div>
+
+          <p class="async-flow__mobile-note mono" aria-hidden="true">
+            &darr; WORKER NODE FIRES HTTP UPDATE BACK TO CLIENT
+          </p>
+        </div>
+      </div>
+
+      <div class="build__left">
+        <span class="eyebrow">06.1 / BUILD &amp; QUICKSTART</span>
+        <h2 id="build-title" class="section__title">Compile &amp; Launch</h2>
+
+        <div class="code-card">
+          <div class="code-card__head">
+            <span class="label">1. BUILD ZYGOTE &amp; SERVER</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-build">COPY</button>
+          </div>
+          <pre id="cmd-build"><code># Per-slot Clang 20 + LLVM 20 ORC LLJIT Zygote
+clang++-20 -O2 -std=c++20 -rdynamic src/core/cpp_zygote.cpp \
+  $(llvm-config-20 --cxxflags) \
+  -I/usr/lib/llvm-20/include \
+  -L/usr/lib/llvm-20/lib \
+  -lclang-cpp20 -lLLVM-20 \
+  -Wl,-rpath,/usr/lib/llvm-20/lib \
+  -o cpp_zygote
+
+# Main C-RUNE server
+g++ -O2 -std=c++20 -pthread src/main.cpp -o crune_server</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card__head">
+            <span class="label">2. START &amp; VERIFY</span>
+            <button type="button" class="copy-btn" data-copy-target="cmd-run">COPY</button>
+          </div>
+          <pre id="cmd-run"><code>sudo ./crune_server
+
+# In a second terminal:
+python3 src/tester.py verify cpp
+python3 src/tester.py verify python
+python3 src/tester.py bench cpp -c 4 8 16 32</code></pre>
+        </div>
+      </div>
+
+      <div class="build__right">
+        <div class="api-head-row">
+          <div>
+            <span class="eyebrow">06.2 / API PAYLOADS</span>
+            <h3 class="sub-heading api-sub-heading">Request &amp; Response</h3>
+          </div>
+          <div class="filter-group" role="tablist" aria-label="Select API payload example">
+            <button type="button" class="filter-btn is-active" data-api-tab="evaluate" role="tab" aria-selected="true">/EVALUATE</button>
+            <button type="button" class="filter-btn" data-api-tab="submit" role="tab" aria-selected="false">/SUBMIT</button>
+          </div>
+        </div>
+
+        <!-- Sync /evaluate payload -->
+        <div class="api-panel" data-api-panel="evaluate">
+          <div class="code-card">
+            <div class="code-card__head">
+              <span class="label">POST /EVALUATE &middot; REQUEST BODY</span>
+              <button type="button" class="copy-btn" data-copy-target="api-req">COPY</button>
+            </div>
+            <pre id="api-req"><code>{
+  "problem_id": 1,
+  "language": "cpp",
+  "code": "class Solution { ... };"
+}</code></pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-card__head">
+              <span class="label">200 OK &middot; RESPONSE BODY</span>
+              <button type="button" class="copy-btn" data-copy-target="api-res">COPY</button>
+            </div>
+            <pre id="api-res"><code>{
+  "verdict": "AC",
+  "time_ms": 1,
+  "mem_kb": 256
+}</code></pre>
+          </div>
+        </div>
+
+        <!-- Async /submit payload -->
+        <div class="api-panel" data-api-panel="submit" hidden>
+          <div class="code-card">
+            <div class="code-card__head">
+              <span class="label">POST /SUBMIT &middot; REQUEST BODY</span>
+              <button type="button" class="copy-btn" data-copy-target="api-submit-req">COPY</button>
+            </div>
+            <pre id="api-submit-req"><code>{
+  "problem_id": 1,
+  "language": "cpp",
+  "code": "class Solution { ... };"
+}</code></pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-card__head">
+              <span class="label">INITIAL RESPONSE</span>
+              <span class="badge badge--accent">QUEUED</span>
+            </div>
+            <pre><code>HTTP/1.1 202 Accepted</code></pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-card__head">
+              <span class="label">HTTP UPDATE BODY (CALLBACK TO CLIENT)</span>
+              <button type="button" class="copy-btn" data-copy-target="api-submit-update">COPY</button>
+            </div>
+            <pre id="api-submit-update"><code>{
+  "verdict": "AC",
+  "time_ms": 1,
+  "mem_kb": 256
+}</code></pre>
+          </div>
+        </div>
+
+        <dl class="prereq-list">
+          <div class="meta-list__row">
+            <dt>OS / CGROUPS</dt>
+            <dd>Linux (Ubuntu 24.04) &middot; cgroup2fs</dd>
+          </div>
+          <div class="meta-list__row">
+            <dt>COMPILER SDK</dt>
+            <dd>LLVM 20 + Clang 20 dev libs</dd>
+          </div>
+          <div class="meta-list__row">
+            <dt>HTTP SERVER</dt>
+            <dd>Crow (header-only) + libasio-dev</dd>
+          </div>
+          <div class="meta-list__row">
+            <dt>SOURCE</dt>
+            <dd>
+              <a href="https://github.com/atharvdubey12/c-rune" target="_blank" rel="noopener noreferrer" class="inline-link">
+                github.com/atharvdubey12/c-rune &#8599;
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 07 / Roadmap -->
+    <section id="roadmap" class="section" aria-labelledby="road-title">
+      <div class="section__header">
+        <span class="eyebrow">07 / ROADMAP</span>
+        <h2 id="road-title" class="section__title">Planned Optimizations</h2>
+      </div>
+      <ol class="roadmap-list">
+        <li>
+          <span class="mono accent-text">R-01</span>
+          <strong><code>extern template</code> STL Pre-Instantiation (<code>-rdynamic</code>)</strong>
+          <span class="muted">Explicitly instantiate hot CP containers inside <code>cpp_zygote</code> to cut into the ~188 ms <code>ci.ExecuteAction</code> block.</span>
+        </li>
+        <li>
+          <span class="mono accent-text">R-02</span>
+          <strong>Precompiled Problem Drivers (<code>driver.o</code>)</strong>
+          <span class="muted">Load cached driver harnesses via <code>LLJIT::addObjectFile</code> so Clang only compiles <code>solution.hpp</code> + a thin <code>extern "C"</code> bridge.</span>
+        </li>
+        <li>
+          <span class="mono accent-text">R-03</span>
+          <strong>Zero-Disk <code>stderr</code> &amp; Chunked <code>std::memcmp()</code></strong>
+          <span class="muted">Replace <code>/tmp/crune_re_*.txt</code> with <code>memfd_create()</code> and accelerate <code>StreamComparator</code>.</span>
+        </li>
+        <li>
+          <span class="mono accent-text">R-04</span>
+          <strong>Async Evaluation Pipeline <span class="badge badge--accent">LIVE</span></strong>
+          <span class="muted">Redis-backed <code>/submit</code> queue + worker pool with HTTP update callbacks for burst traffic at scale.</span>
+        </li>
+        <li>
+          <span class="mono accent-text">R-05</span>
+          <strong>Multi-Language Warm Runtimes</strong>
+          <span class="muted">Extend the per-slot Zygote model to Node.js and JVM execution paths.</span>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <!-- Colophon Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="footer__cell">
+      <span class="brand__mark brand__mark--sm" aria-hidden="true"></span>
+      <span>C-RUNE &mdash; C++20 EXECUTION ENGINE</span>
+    </div>
+    <div class="footer__cell mono">
+      <a href="https://github.com/atharvdubey12/c-rune" target="_blank" rel="noopener noreferrer" class="inline-link">
+        GITHUB.COM/ATHARVDUBEY12/C-RUNE &#8599;
+      </a>
+    </div>
+    <div class="footer__cell align-right mono">
+      <a href="#top" class="footer__link">TOP &uarr;</a>
+    </div>
+  </footer>
+</body>
+</html>

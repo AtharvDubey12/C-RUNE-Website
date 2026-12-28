@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="C-RUNE — Low-overhead C++20 code execution engine for Linux cgroups v2 with embedded Clang 20 + LLVM 20 ORC LLJIT and pre-forked Python Zygotes.">
+  <meta name="description" content="C-RUNE — Low-overhead C++20 code execution engine for Linux cgroups v2 with pre-warmed Clang 20 clang::Interpreter and pre-forked Python Zygotes.">
   <meta name="theme-color" content="#000000">
   <title>C-RUNE — Low-Overhead Code Execution Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -142,7 +142,7 @@
 
       <div class="hero__foot mono">
         <span>REWRITE OF RUNE (GO)</span>
-        <span>WARM IN-MEMORY ZYGOTES</span>
+        <span>PRE-WARMED CLANG::INTERPRETER &amp; CPYTHON ZYGOTES</span>
         <a href="#architecture" class="hero__scroll">SCROLL &darr;</a>
       </div>
     </section>
@@ -150,14 +150,14 @@
     <!-- KPI Strip -->
     <section class="section kpi-strip" aria-label="Headline performance metrics">
       <div class="kpi">
-        <span class="label">C++20 SUSTAINED (C=32)</span>
-        <strong class="kpi__value mono">9.58 <small>req/s</small></strong>
-        <span class="kpi__sub mono">MEDIAN / 9.83 PEAK (-O2 LLJIT)</span>
+        <span class="label">C++20 SUSTAINED (C=8)</span>
+        <strong class="kpi__value mono">15.79 <small>req/s</small></strong>
+        <span class="kpi__sub mono">MEDIAN / 15.97 PEAK (8.1&times; VS g++)</span>
       </div>
       <div class="kpi">
         <span class="label">C++20 RUN MEMORY</span>
-        <strong class="kpi__value mono">256 <small>KB</small></strong>
-        <span class="kpi__sub mono">VS 538 KB g++ + PCH (-52.4%)</span>
+        <strong class="kpi__value mono">268 <small>KB</small></strong>
+        <span class="kpi__sub mono">256&ndash;268 KB VS 538 KB g++ (&minus;50%)</span>
       </div>
       <div class="kpi">
         <span class="label">PYTHON 3 AVG EXEC</span>
@@ -181,7 +181,7 @@
 
         <div class="filter-group" role="tablist" aria-label="Highlight execution path">
           <button type="button" class="filter-btn is-active" data-path="all" role="tab" aria-selected="true">ALL PATHS</button>
-          <button type="button" class="filter-btn" data-path="cpp" role="tab" aria-selected="false">C++20 JIT</button>
+          <button type="button" class="filter-btn" data-path="cpp" role="tab" aria-selected="false">C++20 INTERP</button>
           <button type="button" class="filter-btn" data-path="py" role="tab" aria-selected="false">PYTHON 3</button>
           <button type="button" class="filter-btn" data-path="fallback" role="tab" aria-selected="false">FALLBACK</button>
         </div>
@@ -240,8 +240,8 @@
               <span class="badge badge--accent">C++20 FAST PATH</span>
               <span class="mono muted">cpp_zygote.cpp</span>
             </div>
-            <strong class="lane__title">Per-Slot Clang 20 + LLVM 20 ORC LLJIT</strong>
-            <p class="lane__desc"><code>cpp_zygote_socks[i]</code> (5 FDs). Stage A <code>compile_cg</code> &rarr; Stage B CoW <code>run_cg</code> + <code>go_pipe</code>.</p>
+            <strong class="lane__title">Per-Slot Clang 20 <code>clang::Interpreter</code></strong>
+            <p class="lane__desc"><code>cpp_zygote_socks[i]</code> (5 FDs). Pre-warmed STL <code>ASTContext</code> + <code>LLJIT</code>. Stage A <code>compile_cg</code> &rarr; Stage B CoW <code>run_cg</code> + <code>go_pipe</code>.</p>
           </button>
 
           <button type="button" class="lane" data-node="py" data-paths="all py">
@@ -378,25 +378,26 @@
           <div class="arch-zygote__head">
             <div>
               <span class="badge badge--accent">C++20 WARM ZYGOTE</span>
-              <h4 class="arch-zygote__title">Clang 20 + LLVM 20 ORC <code>LLJIT</code></h4>
+              <h4 class="arch-zygote__title">Pre-Warmed <code>clang::Interpreter</code></h4>
             </div>
             <span class="mono muted">cpp_zygote.cpp</span>
           </div>
 
           <p class="arch-zygote__boot">
-            <strong>Hoisted at boot:</strong> Initializes LLVM&rsquo;s native x86-64 target, loads the RAM-backed Clang 20 PCH
-            (<code>/dev/shm/crune_clang_pch_20.hpp.pch</code>, <code>-fno-pch-timestamp</code>) into an <code>llvm::MemoryBuffer</code>,
-            pre-computes <code>cc1</code> flags, warms <code>llvm::orc::LLJIT</code>, and caches drivers in <code>DRIVER_CACHE</code>.
+            <strong>Hoisted at boot:</strong> Initializes LLVM&rsquo;s native x86-64 target, boots a live <code>clang::Interpreter</code>
+            (<code>-std=c++20 -O2</code>) with a <code>16 KB</code> <code>BoundedDiagConsumer</code>, executes a warmup TU that parses 20 STL headers
+            and instantiates hot CP containers (<code>vector</code>, <code>unordered_map</code>, <code>map</code>, <code>set</code>, <code>priority_queue</code>)
+            directly into live <code>ASTContext</code>/<code>Sema</code>/<code>LLJIT</code>, and caches drivers in <code>DRIVER_CACHE</code>.
           </p>
 
           <div class="arch-stages">
             <div class="arch-substage">
-              <span class="mono accent-text arch-substage__label">STAGE A &middot; COMPILE CHILD</span>
+              <span class="mono accent-text arch-substage__label">STAGE A &middot; INCREMENTAL COMPILE CHILD</span>
               <p>
                 Forks from Zygote, enters persistent <code>slot_i/compile</code>, sets <code>RLIMIT_CPU=10s</code> / <code>RLIMIT_FSIZE=64 MB</code>,
                 and drops privileges (<code>setgroups</code>, <code>setgid</code>, <code>setuid</code>, <code>PR_SET_NO_NEW_PRIVS</code>) <strong>before</strong> reading <code>solution.hpp</code>.
-                Mounts <code>InMemoryFileSystem</code> overlay (<code>/mem/main.cpp</code>, <code>solution.hpp</code>, PCH), disables PCH <code>stat()</code>,
-                compiles C++20 <code>-O2</code> via <code>EmitLLVMOnlyAction</code>, and materializes code in RAM (~<code>18 ms</code> backend, zero ELF writes).
+                Splices <code>solution.hpp</code> into the cached driver (with <code>#line</code> directives), compiles the Partial Translation Unit via
+                <code>interp.ParseAndExecute()</code>, and materializes machine code in RAM via <code>getSymbolAddress()</code> (zero ELF writes, verified <strong>9.0&times;</strong> <code>-O2</code> codegen).
               </p>
             </div>
             <div class="arch-substage arch-substage--run">
@@ -404,8 +405,8 @@
               <p>
                 Forks CoW from Stage A—JIT&rsquo;d RX pages are shared while Clang&rsquo;s heap stays charged to <code>compile_cg</code>.
                 Parent opens a <code>pidfd</code>, moves <code>run_pid</code> into fresh <code>slot_i/run</code>, and releases the <code>go_pipe</code> barrier.
-                Skips <code>jit.initialize()</code> when no <code>llvm.global_ctors</code> exist, calls <code>main_fn()</code>, and streams FD 3.
-                Warm <code>libstdc++</code> cuts private run memory <strong>538 KB &rarr; 256 KB</strong>.
+                Wires FDs (<code>0</code>, <code>2</code>, <code>3</code>), executes <code>__crune_driver_main()</code>, and streams FD 3.
+                Warm <code>libstdc++</code> keeps private run memory at <strong>~256&ndash;268 KB</strong> (down &gt;50% from <code>538 KB</code>).
               </p>
             </div>
           </div>
@@ -534,8 +535,8 @@
 &#9474;   &#9474;   &#9492;&#9472;&#9472; verdict.hpp       # Verdict enum &amp; ExecResult types
 &#9474;   &#9492;&#9472;&#9472; core/
 &#9474;       &#9500;&#9472;&#9472; judge_engine.hpp  # SlotPool, SlotGuard, StreamComparator
-&#9474;       &#9500;&#9472;&#9472; sandbox_manager.hpp # cgroups v2, tmpfs, netns, PCH, IPC
-&#9474;       &#9500;&#9472;&#9472; cpp_zygote.cpp    # Clang 20 + LLVM 20 ORC LLJIT Zygote
+&#9474;       &#9500;&#9472;&#9472; sandbox_manager.hpp # cgroups v2, tmpfs, netns, IPC
+&#9474;       &#9500;&#9472;&#9472; cpp_zygote.cpp    # Pre-warmed Clang 20 clang::Interpreter
 &#9474;       &#9492;&#9472;&#9472; py_zygote.py      # Pre-forked CPython Zygote worker
 &#9492;&#9472;&#9472; src/tester.py             # Load, rate &amp; verdict verify harness</code></pre>
         </div>
@@ -559,8 +560,8 @@
                 <tr>
                   <td class="cell-title">C++20 <span class="muted mono">cpp</span></td>
                   <td class="mono muted">solution.hpp<br>driver.cpp</td>
-                  <td><span class="badge badge--accent">LLJIT ZYGOTE</span></td>
-                  <td class="mono">9.83 req/s &middot; -O2</td>
+                  <td><span class="badge badge--accent">CLANG::INTERP</span></td>
+                  <td class="mono">15.97 req/s &middot; -O2</td>
                 </tr>
                 <tr>
                   <td class="cell-title">Python 3 <span class="muted mono">py</span></td>
@@ -610,12 +611,12 @@
         <div class="opt-block__head">
           <div>
             <span class="label">03.1 / C++20 EXECUTION</span>
-            <h3 class="opt-block__title">Cold <code>g++</code> &rarr; In-Memory LLVM 20 ORC <code>LLJIT</code></h3>
+            <h3 class="opt-block__title">Cold <code>g++</code> &rarr; Pre-Warmed <code>clang::Interpreter</code></h3>
           </div>
-          <span class="mono accent-text opt-delta">5&times; THROUGHPUT &middot; &minus;52.4% RUN MEM</span>
+          <span class="mono accent-text opt-delta">8.1&times; THROUGHPUT &middot; &minus;50% RUN MEM</span>
         </div>
 
-        <div class="opt-stages">
+        <div class="opt-stages opt-stages--4">
           <article class="opt-stage">
             <div class="opt-stage__top">
               <span class="badge badge--muted">STAGE 0 &middot; BASELINE</span>
@@ -624,7 +625,7 @@
             <h4 class="opt-stage__title">Cold Shell Spawn, No PCH</h4>
             <p class="opt-stage__body">
               Every submission spawned <code>/bin/sh</code> &rarr; <code>g++</code> &rarr; <code>cc1plus</code> &rarr; single-threaded GNU <code>ld</code>,
-              re-parsed STL headers from disk, wrote an ELF binary to disk, and booted <code>ld-linux.so</code> inside the run cgroup.
+              re-parsed STL headers from disk, wrote an ELF binary, and booted <code>ld-linux.so</code>.
             </p>
             <div class="opt-stage__metrics mono">
               <div class="opt-metric">
@@ -632,11 +633,11 @@
                 <strong>~1.95 req/s</strong>
               </div>
               <div class="opt-metric">
-                <span class="muted">COMPILE + LINK</span>
-                <strong>~650 ms+</strong>
+                <span class="muted">RUN MEM</span>
+                <strong>~538 KB</strong>
               </div>
             </div>
-            <span class="opt-bar"><i class="opt-bar__muted" style="width: 19.8%"></i></span>
+            <span class="opt-bar"><i class="opt-bar__muted" style="width: 12.3%"></i></span>
           </article>
 
           <article class="opt-stage">
@@ -644,45 +645,66 @@
               <span class="badge badge--muted">STAGE 1 &middot; TOOLCHAIN</span>
               <span class="mono muted">g++ + RAM PCH + lld</span>
             </div>
-            <h4 class="opt-stage__title">Direct <code>clone3()</code> &amp; Precompiled STL</h4>
+            <h4 class="opt-stage__title">Direct <code>clone3()</code> &amp; RAM PCH</h4>
             <p class="opt-stage__body">
               Bypassed <code>std::system()</code> with direct <code>clone3()</code>/<code>execvp()</code>,
-              precompiled a 16-header C++20 STL subset into <code>/dev/shm/crune_pch.hpp.gch</code>,
+              precompiled STL headers into <code>/dev/shm/crune_pch.hpp.gch</code>,
               and swapped GNU <code>ld</code> for <code>-fuse-ld=lld</code>.
             </p>
             <div class="opt-stage__metrics mono">
               <div class="opt-metric">
-                <span class="muted">C=4 / C=32 MED</span>
-                <strong>6.34 / 8.05 req/s</strong>
+                <span class="muted">C=4 / C=8 MED</span>
+                <strong>6.34 / 6.57 req/s</strong>
               </div>
               <div class="opt-metric">
-                <span class="muted">P95 (C=4) / MEM</span>
-                <strong>916.7 ms &middot; 538 KB</strong>
+                <span class="muted">P95 (C=8) / MEM</span>
+                <strong>1845 ms &middot; 535 KB</strong>
               </div>
             </div>
-            <span class="opt-bar"><i class="opt-bar__dim" style="width: 81.9%"></i></span>
+            <span class="opt-bar"><i class="opt-bar__dim" style="width: 41.6%"></i></span>
+          </article>
+
+          <article class="opt-stage">
+            <div class="opt-stage__top">
+              <span class="badge badge--muted">STAGE 2 &middot; PCH JIT</span>
+              <span class="mono muted">Clang 20 + ORC LLJIT</span>
+            </div>
+            <h4 class="opt-stage__title">In-Memory PCH + <code>LLJIT</code> Zygote</h4>
+            <p class="opt-stage__body">
+              Eliminated compiler spawning, ELF writes, and <code>ld-linux.so</code> via two-stage fork isolation—but
+              <code>timeTraceProfiler</code> showed <strong>71%</strong> of time still spent re-instantiating STL templates per request.
+            </p>
+            <div class="opt-stage__metrics mono">
+              <div class="opt-metric">
+                <span class="muted">C=4 / C=8 MED</span>
+                <strong>8.68 / 9.40 req/s</strong>
+              </div>
+              <div class="opt-metric">
+                <span class="muted">P95 (C=8) / MEM</span>
+                <strong>1309 ms &middot; 262 KB</strong>
+              </div>
+            </div>
+            <span class="opt-bar"><i class="opt-bar__dim" style="width: 59.5%"></i></span>
           </article>
 
           <article class="opt-stage opt-stage--peak">
             <div class="opt-stage__top">
-              <span class="badge badge--accent">STAGE 2 &middot; CURRENT</span>
-              <span class="mono accent-text">Clang 20 + ORC LLJIT</span>
+              <span class="badge badge--accent">STAGE 3 &middot; CURRENT</span>
+              <span class="mono accent-text">clang::Interpreter</span>
             </div>
-            <h4 class="opt-stage__title">Per-Slot Embedded JIT Zygotes</h4>
+            <h4 class="opt-stage__title">Live Pre-Warmed STL State</h4>
             <p class="opt-stage__body">
-              Eliminated compiler spawning, disk ELF writes, and <code>ld-linux.so</code> boot. Warm <code>cpp_zygote</code> keeps LLVM 20's x86-64 target,
-              <code>LLJIT</code>, and RAM Clang 20 PCH (<code>-fno-pch-timestamp</code>, no <code>stat()</code>).
-              Stage A compiles C++20 <code>-O2</code> in <code>InMemoryFileSystem</code> (<code>~2.3 ms</code> setup, <code>~188 ms</code> frontend+O2, <code>~18 ms</code> backend);
-              Stage B forks CoW into clean <code>run_cg</code> and skips <code>jit.initialize()</code> without <code>llvm.global_ctors</code>.
+              Freezes 20 STL headers and pre-instantiated CP containers in a live <code>ASTContext</code> + <code>Sema</code> + <code>LLJIT</code> before <code>fork()</code>.
+              Cuts single-core compile <strong>208 ms &rarr; 87.8 ms</strong> (<strong>2.36&times;</strong>) with verified <strong>9.0&times;</strong> <code>-O2</code> codegen.
             </p>
             <div class="opt-stage__metrics mono">
               <div class="opt-metric">
-                <span class="muted">C=4 / C=8 / C=32</span>
-                <strong class="accent-text">8.68 / 9.40 / 9.58 req/s</strong>
+                <span class="muted">C=4 / C=8 MED</span>
+                <strong class="accent-text">14.50 / 15.79 req/s</strong>
               </div>
               <div class="opt-metric">
-                <span class="muted">PEAK / RUN MEM</span>
-                <strong class="accent-text">9.83 req/s &middot; 256 KB</strong>
+                <span class="muted">PEAK / P95 (C=8)</span>
+                <strong class="accent-text">15.97 &middot; 766.7 ms</strong>
               </div>
             </div>
             <span class="opt-bar"><i class="opt-bar__accent" style="width: 100%"></i></span>
@@ -897,7 +919,7 @@
 
         <div class="filter-group" role="tablist" aria-label="Benchmark datasets">
           <button type="button" class="filter-btn is-active" data-bench="cpp-sustained" role="tab" aria-selected="true">C++20 SUSTAINED</button>
-          <button type="button" class="filter-btn" data-bench="cpp-breakdown" role="tab" aria-selected="false">JIT BREAKDOWN</button>
+          <button type="button" class="filter-btn" data-bench="cpp-breakdown" role="tab" aria-selected="false">INTERP BREAKDOWN</button>
           <button type="button" class="filter-btn" data-bench="python" role="tab" aria-selected="false">PYTHON 3</button>
           <button type="button" class="filter-btn" data-bench="verify" role="tab" aria-selected="false">VERIFICATION</button>
         </div>
@@ -915,7 +937,8 @@
           <div class="chart-head">
             <span class="label">MEDIAN THROUGHPUT (REQ/S) &mdash; TWO SUM (<code>std::unordered_map</code>, -O2)</span>
             <div class="legend mono">
-              <span><i class="swatch swatch--accent"></i> LLVM 20 ORC LLJIT Zygote</span>
+              <span><i class="swatch swatch--accent"></i> clang::Interpreter Zygote</span>
+              <span><i class="swatch swatch--dim"></i> PCH + LLJIT Zygote</span>
               <span><i class="swatch swatch--muted"></i> g++ 13.3 + lld + RAM PCH</span>
             </div>
           </div>
@@ -924,29 +947,17 @@
             <div class="bar-row">
               <span class="bar-label mono">c=4</span>
               <div class="bar-tracks">
-                <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 86.8%"></span><span class="bar-val mono">8.68 (+36.9%)</span></div>
-                <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 63.4%"></span><span class="bar-val mono muted">6.34</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 90.6%"></span><span class="bar-val mono strong">14.50 (+67.1% vs PCH JIT)</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--dim" style="width: 54.3%"></span><span class="bar-val mono">8.68</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 39.6%"></span><span class="bar-val mono muted">6.34</span></div>
               </div>
             </div>
             <div class="bar-row">
               <span class="bar-label mono">c=8</span>
               <div class="bar-tracks">
-                <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 94.0%"></span><span class="bar-val mono">9.40 (+43.1%)</span></div>
-                <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 65.7%"></span><span class="bar-val mono muted">6.57</span></div>
-              </div>
-            </div>
-            <div class="bar-row">
-              <span class="bar-label mono">c=16</span>
-              <div class="bar-tracks">
-                <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 94.8%"></span><span class="bar-val mono">9.48 (+33.5%)</span></div>
-                <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 71.0%"></span><span class="bar-val mono muted">7.10</span></div>
-              </div>
-            </div>
-            <div class="bar-row">
-              <span class="bar-label mono">c=32</span>
-              <div class="bar-tracks">
-                <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 95.8%"></span><span class="bar-val mono">9.58 (+19.0%)</span></div>
-                <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 80.5%"></span><span class="bar-val mono muted">8.05</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 98.7%"></span><span class="bar-val mono strong">15.79 (+68.0% vs PCH JIT)</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--dim" style="width: 58.8%"></span><span class="bar-val mono">9.40</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 41.1%"></span><span class="bar-val mono muted">6.57</span></div>
               </div>
             </div>
           </div>
@@ -968,50 +979,40 @@
             </thead>
             <tbody>
               <tr>
+                <td class="mono">c=1 <span class="muted">(5s)</span></td>
+                <td class="mono strong">5.93 req/s</td>
+                <td class="mono muted">&mdash;</td>
+                <td class="mono">160.7 ms</td>
+                <td class="mono">269.9 ms</td>
+                <td class="mono">277.4 ms</td>
+                <td class="mono">2.9 ms</td>
+                <td class="mono align-right">256 KB</td>
+              </tr>
+              <tr>
                 <td class="mono">c=4</td>
-                <td class="mono strong accent-text">8.68 req/s</td>
-                <td class="mono muted">8.22&ndash;8.92</td>
-                <td class="mono">450.2 ms</td>
-                <td class="mono">561.7 ms</td>
-                <td class="mono">609.2 ms</td>
-                <td class="mono">3.3 ms</td>
-                <td class="mono align-right">268 KB</td>
+                <td class="mono strong accent-text">14.50 req/s</td>
+                <td class="mono muted">12.84&ndash;14.96</td>
+                <td class="mono">266.6 ms</td>
+                <td class="mono">395.2 ms</td>
+                <td class="mono">548.5 ms</td>
+                <td class="mono">5.7 ms</td>
+                <td class="mono align-right">304 KB</td>
               </tr>
-              <tr>
+              <tr class="row-highlight">
                 <td class="mono">c=8</td>
-                <td class="mono strong accent-text">9.40 req/s</td>
-                <td class="mono muted">8.59&ndash;9.69</td>
-                <td class="mono">828.1 ms</td>
-                <td class="mono">1308.6 ms</td>
-                <td class="mono">1657.0 ms</td>
-                <td class="mono">3.2 ms</td>
-                <td class="mono align-right">262 KB</td>
-              </tr>
-              <tr>
-                <td class="mono">c=16</td>
-                <td class="mono strong accent-text">9.48 req/s</td>
-                <td class="mono muted">9.38&ndash;9.73</td>
-                <td class="mono">1608.6 ms</td>
-                <td class="mono">2883.0 ms</td>
-                <td class="mono">3481.9 ms</td>
-                <td class="mono">3.0 ms</td>
-                <td class="mono align-right">265 KB</td>
-              </tr>
-              <tr>
-                <td class="mono">c=32</td>
-                <td class="mono strong accent-text">9.58 req/s</td>
-                <td class="mono muted">8.46&ndash;9.83</td>
-                <td class="mono">3037.8 ms</td>
-                <td class="mono">4949.3 ms</td>
-                <td class="mono">5709.0 ms</td>
-                <td class="mono">3.0 ms</td>
-                <td class="mono align-right">261 KB</td>
+                <td class="mono strong accent-text">15.79 req/s</td>
+                <td class="mono muted">14.86&ndash;15.97</td>
+                <td class="mono">496.9 ms</td>
+                <td class="mono">766.7 ms</td>
+                <td class="mono">963.4 ms</td>
+                <td class="mono">5.9 ms</td>
+                <td class="mono align-right">268 KB</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="table-note mono muted">
-          Peak single sustained 30s run: 9.83 req/s at c=32 #4 (run #5 dipped to 8.46 req/s due to mobile CPU thermal throttling after ~10 min load).
+          Peak single sustained 30s run: 15.97 req/s at c=8 #4 (8.1&times; median / 8.2&times; peak vs. ~1.95 req/s raw g++; &minus;41.4% p95 vs. PCH LLJIT).
         </p>
       </div>
 
@@ -1019,31 +1020,31 @@
       <div class="bench-panel" data-bench-panel="cpp-breakdown" hidden>
         <div class="bench-chart">
           <div class="chart-head">
-            <span class="label">SINGLE-CORE <code>cpp_zygote</code> COMPILE BREAKDOWN (~208 ms, LLVM 20)</span>
-            <span class="mono accent-text">&minus;5.5% VS LLVM 18 (~220 ms)</span>
+            <span class="label">STANDALONE <code>clang::Interpreter</code> COMPILE BREAKDOWN (~87.8 ms, TWO SUM -O2)</span>
+            <span class="mono accent-text">2.36&times; FASTER VS PCH LLJIT (~208 ms)</span>
           </div>
 
-          <div class="stacked-bar" role="img" aria-label="Compile time breakdown: setup 1%, frontend and O2 90%, JIT backend 9%">
-            <span class="seg seg--setup" style="width: 3%" title="setup ~2.3 ms (~1%)"></span>
-            <span class="seg seg--frontend" style="width: 88%" title="frontend + O2 ~188 ms (~90%)">FRONTEND + O2 (~188 ms &middot; 90%)</span>
-            <span class="seg seg--backend" style="width: 9%" title="jit_backend ~18 ms (~9%)">9%</span>
+          <div class="stacked-bar" role="img" aria-label="Compile time breakdown: fork 3%, parse and O2 78%, JIT backend 19%">
+            <span class="seg seg--setup" style="width: 3%" title="fork ~2.5 ms (~3%)"></span>
+            <span class="seg seg--frontend" style="width: 78%" title="parse + O2 ~68.3 ms (~78%)">PARSE + O2 (~68.3 ms &middot; 78%)</span>
+            <span class="seg seg--backend" style="width: 19%" title="jit_backend ~16.9 ms (~19%)">JIT 19%</span>
           </div>
 
           <div class="stat-trio">
             <div class="stat-trio__cell">
-              <span class="label">SETUP (~1%)</span>
-              <strong class="mono">~2.3 ms</strong>
-              <span class="muted micro">compile_cg join, priv drop, InMemoryVFS</span>
+              <span class="label">FORK + COW (~3%)</span>
+              <strong class="mono">~2.5 ms</strong>
+              <span class="muted micro">Stage A fork from pre-warmed Zygote</span>
             </div>
             <div class="stat-trio__cell">
-              <span class="label">FRONTEND + O2 (~90%)</span>
-              <strong class="mono accent-text">~188 ms</strong>
-              <span class="muted micro">Clang Sema, unordered_map, LLVM -O2 passes</span>
+              <span class="label">PARSE + O2 (~78%)</span>
+              <strong class="mono accent-text">~68.3 ms</strong>
+              <span class="muted micro">PTU parse + LLVM -O2 (down from ~188 ms)</span>
             </div>
             <div class="stat-trio__cell">
-              <span class="label">JIT BACKEND (~9%)</span>
-              <strong class="mono">~18.0 ms</strong>
-              <span class="muted micro">x86-64 ISel, regalloc, in-memory relocation</span>
+              <span class="label">JIT BACKEND (~19%)</span>
+              <strong class="mono">~16.9 ms</strong>
+              <span class="muted micro">Lazy x86-64 ISel, regalloc, ORC relocation</span>
             </div>
           </div>
         </div>
@@ -1052,24 +1053,24 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">OPEN-LOOP METRIC (<code>rate=6/s</code>)</th>
-                <th scope="col">ACHIEVED</th>
-                <th scope="col">P50</th>
-                <th scope="col">P95</th>
-                <th scope="col">P99</th>
-                <th scope="col">EXEC AVG</th>
-                <th scope="col" class="align-right">RUN MEM</th>
+                <th scope="col">VERIFIED <code>-O2</code> CODEGEN (10<sup>8</sup> LCG LOOP)</th>
+                <th scope="col">CHECKSUM</th>
+                <th scope="col">EXEC TIME</th>
+                <th scope="col" class="align-right">SPEEDUP</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td class="cell-title">Target 6 req/s (5 runs)</td>
-                <td class="mono strong accent-text">5.98 req/s</td>
-                <td class="mono">293.1 ms</td>
-                <td class="mono">365.4 ms</td>
-                <td class="mono">501.7 ms</td>
-                <td class="mono">1.5 ms</td>
-                <td class="mono align-right">256 KB</td>
+                <td class="cell-title"><code>clang::Interpreter</code> (<code>-O0</code>)</td>
+                <td class="mono muted">3477293313</td>
+                <td class="mono muted">111.25 ms</td>
+                <td class="mono muted align-right">1.0&times;</td>
+              </tr>
+              <tr class="row-highlight">
+                <td class="cell-title"><code>clang::Interpreter</code> (<code>-O2</code>)</td>
+                <td class="mono">3477293313</td>
+                <td class="mono strong accent-text">12.38 ms</td>
+                <td class="mono strong accent-text align-right">9.0&times;</td>
               </tr>
             </tbody>
           </table>
@@ -1239,11 +1240,11 @@
             <div class="stack-notes">
               <div class="note-item">
                 <strong class="note-item__title">vs. Stock Judge0 CE</strong>
-                <p>Eliminates Rails, PostgreSQL, Redis/Resque queueing, Ruby stdout post-processing, and legacy cgroup v1 workarounds. (~5&times; faster than unoptimized ~1.95 req/s baseline on C++20 -O2.)</p>
+                <p>Eliminates Rails, PostgreSQL, Redis/Resque queueing, Ruby stdout post-processing, and legacy cgroup v1 workarounds. (~8&times; faster than unoptimized ~1.95 req/s baseline on C++20 -O2.)</p>
               </div>
               <div class="note-item">
                 <strong class="note-item__title">vs. Direct ioi/isolate CLI Wrapper</strong>
-                <p>Eliminates per-stage <code>setuid</code> CLI spawns (<code>--init</code>, <code>--run</code>, <code>--cleanup</code>), ephemeral <code>netns</code> teardown churn, disk ELF writes, and cold interpreter boot.</p>
+                <p>Eliminates per-stage <code>setuid</code> CLI spawns (<code>--init</code>, <code>--run</code>, <code>--cleanup</code>), ephemeral <code>netns</code> teardown churn, disk ELF writes, STL template re-instantiation, and cold interpreter boot.</p>
               </div>
             </div>
           </div>
@@ -1473,7 +1474,7 @@
             <span class="label">1. BUILD ZYGOTE &amp; SERVER</span>
             <button type="button" class="copy-btn" data-copy-target="cmd-build">COPY</button>
           </div>
-          <pre id="cmd-build"><code># Per-slot Clang 20 + LLVM 20 ORC LLJIT Zygote
+          <pre id="cmd-build"><code># Per-slot Clang 20 + LLVM 20 clang::Interpreter Zygote
 clang++-20 -O2 -std=c++20 -rdynamic src/core/cpp_zygote.cpp \
   $(llvm-config-20 --cxxflags) \
   -I/usr/lib/llvm-20/include \
@@ -1496,7 +1497,7 @@ g++ -O2 -std=c++20 -pthread src/main.cpp -o crune_server</code></pre>
 # In a second terminal:
 python3 src/tester.py verify cpp
 python3 src/tester.py verify python
-python3 src/tester.py bench cpp -c 4 8 16 32</code></pre>
+python3 src/tester.py bench cpp -c 4 8</code></pre>
         </div>
       </div>
 
@@ -1533,7 +1534,7 @@ python3 src/tester.py bench cpp -c 4 8 16 32</code></pre>
             </div>
             <pre id="api-res"><code>{
   "verdict": "AC",
-  "time_ms": 1,
+  "time_ms": 2,
   "mem_kb": 256
 }</code></pre>
           </div>
@@ -1568,7 +1569,7 @@ python3 src/tester.py bench cpp -c 4 8 16 32</code></pre>
             </div>
             <pre id="api-submit-update"><code>{
   "verdict": "AC",
-  "time_ms": 1,
+  "time_ms": 2,
   "mem_kb": 256
 }</code></pre>
           </div>
@@ -1608,13 +1609,13 @@ python3 src/tester.py bench cpp -c 4 8 16 32</code></pre>
       <ol class="roadmap-list">
         <li>
           <span class="mono accent-text">R-01</span>
-          <strong><code>extern template</code> STL Pre-Instantiation (<code>-rdynamic</code>)</strong>
-          <span class="muted">Explicitly instantiate hot CP containers inside <code>cpp_zygote</code> to cut into the ~188 ms <code>ci.ExecuteAction</code> block.</span>
+          <strong>Deeper <code>clang::Interpreter</code> Warmup &amp; Include Stripping</strong>
+          <span class="muted">Pre-warm <code>std::cin</code>/<code>std::ios</code> extraction in <code>__crune_stl_warmup()</code> and strip redundant <code>#include</code>s from cached drivers to shave another ~20&ndash;30 ms per compile.</span>
         </li>
         <li>
           <span class="mono accent-text">R-02</span>
-          <strong>Precompiled Problem Drivers (<code>driver.o</code>)</strong>
-          <span class="muted">Load cached driver harnesses via <code>LLJIT::addObjectFile</code> so Clang only compiles <code>solution.hpp</code> + a thin <code>extern "C"</code> bridge.</span>
+          <strong>Zero-Splice Native Includes &amp; Macro <code>main</code> Entry</strong>
+          <span class="muted">Pass <code>-I.</code> for native <code>tmpfs</code> header resolution and use <code>#define main __crune_driver_main</code> so any driver signature or standalone ICPC <code>main()</code> works without string patching.</span>
         </li>
         <li>
           <span class="mono accent-text">R-03</span>

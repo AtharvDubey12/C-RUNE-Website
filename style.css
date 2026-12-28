@@ -1684,6 +1684,10 @@ body.show-grid .grid-overlay {
   grid-template-columns: repeat(3, 1fr);
 }
 
+.opt-stages--4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
 .opt-stage {
   display: flex;
   flex-direction: column;
@@ -1912,6 +1916,9 @@ body.show-grid .grid-overlay {
 
 .swatch--accent {
   background-color: var(--accent);
+}
+.swatch--dim {
+  background-color: #3b176e;
 }
 
 .swatch--muted {

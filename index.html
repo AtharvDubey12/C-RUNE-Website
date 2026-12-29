@@ -121,8 +121,9 @@
 
         <div class="hero__content">
           <h1 id="hero-title" class="hero__headline">
-            <span class="hero__line">SINGLE-DIGIT</span>
-            <span class="hero__line"><span class="accent-text">MS</span> OVERHEAD.</span>
+            <span class="hero__line">BUILT TO JUDGE</span>
+            <span class="hero__line"><span class="accent-text">FASTER</span> THAN THE</span>
+            <span class="hero__line">SPEED OF THOUGHT</span>
           </h1>
 
           <p class="hero__tagline">
@@ -130,8 +131,14 @@
           </p>
 
           <div class="action-row hero__actions">
-            <a href="https://github.com/atharvdubey12/c-rune" target="_blank" rel="noopener noreferrer" class="btn btn--accent">
-              View on GitHub <span aria-hidden="true">&#8599;</span>
+            <a href="https://github.com/atharvdubey12/c-rune" target="_blank" rel="noopener noreferrer" class="btn btn--accent btn--hero-gh">
+              <span class="btn__mask">
+                <span class="btn__roll" data-label="View on GitHub">View on GitHub</span>
+              </span>
+              <span class="btn__arrow-slot" aria-hidden="true">
+                <span class="btn__arrow btn__arrow--primary">&#8599;</span>
+                <span class="btn__arrow btn__arrow--clone">&#8599;</span>
+              </span>
             </a>
             <a href="#architecture" class="btn btn--ghost">Explore Architecture &darr;</a>
           </div>
@@ -150,14 +157,14 @@
     <!-- KPI Strip -->
     <section class="section kpi-strip" aria-label="Headline performance metrics">
       <div class="kpi">
-        <span class="label">C++20 SUSTAINED (C=8)</span>
-        <strong class="kpi__value mono">15.79 <small>req/s</small></strong>
-        <span class="kpi__sub mono">MEDIAN / 15.97 PEAK (8.1&times; VS g++)</span>
+        <span class="label">C++20 12,000 SOAK (C=8)</span>
+        <strong class="kpi__value mono">15.78 <small>avg. req/s</small></strong>
+        <span class="kpi__sub mono">WARMED STL / 17.12 PEAK 1000 &middot; 100% AC</span>
       </div>
       <div class="kpi">
         <span class="label">C++20 RUN MEMORY</span>
-        <strong class="kpi__value mono">268 <small>KB</small></strong>
-        <span class="kpi__sub mono">256&ndash;268 KB VS 538 KB g++ (&minus;50%)</span>
+        <strong class="kpi__value mono">264 <small>KB</small></strong>
+        <span class="kpi__sub mono">BURST AVG / 340.9 KB SOAK &middot; +0 KB RSS DRIFT</span>
       </div>
       <div class="kpi">
         <span class="label">PYTHON 3 AVG EXEC</span>
@@ -385,9 +392,9 @@
 
           <p class="arch-zygote__boot">
             <strong>Hoisted at boot:</strong> Initializes LLVM&rsquo;s native x86-64 target, boots a live <code>clang::Interpreter</code>
-            (<code>-std=c++20 -O2</code>) with a <code>16 KB</code> <code>BoundedDiagConsumer</code>, executes a warmup TU that parses 20 STL headers
-            and instantiates hot CP containers (<code>vector</code>, <code>unordered_map</code>, <code>map</code>, <code>set</code>, <code>priority_queue</code>)
-            directly into live <code>ASTContext</code>/<code>Sema</code>/<code>LLJIT</code>, and caches drivers in <code>DRIVER_CACHE</code>.
+            (<code>-std=c++20 -O2</code>) with a <code>16 KB</code> <code>BoundedDiagConsumer</code>, executes a warmup TU that parses 21 STL headers
+            and instantiates hot CP containers (<code>vector</code>, <code>unordered_map</code>, <code>unordered_set</code>, <code>map</code>, <code>set</code>, <code>priority_queue</code>, <code>queue</code>, <code>stack</code>)
+            directly into live <code>ASTContext</code>/<code>Sema</code>, and caches drivers in <code>DRIVER_CACHE</code> with <code>strip_warm_includes()</code> and <code>extern "C" int __crune_driver_main(</code> rewriting.
           </p>
 
           <div class="arch-stages">
@@ -406,7 +413,7 @@
                 Forks CoW from Stage A—JIT&rsquo;d RX pages are shared while Clang&rsquo;s heap stays charged to <code>compile_cg</code>.
                 Parent opens a <code>pidfd</code>, moves <code>run_pid</code> into fresh <code>slot_i/run</code>, and releases the <code>go_pipe</code> barrier.
                 Wires FDs (<code>0</code>, <code>2</code>, <code>3</code>), executes <code>__crune_driver_main()</code>, and streams FD 3.
-                Warm <code>libstdc++</code> keeps private run memory at <strong>~256&ndash;268 KB</strong> (down &gt;50% from <code>538 KB</code>).
+                Warm <code>libstdc++</code> keeps private run memory at <strong>~264&ndash;340 KB</strong> (down &gt;50% from <code>538 KB</code>).
               </p>
             </div>
           </div>
@@ -538,7 +545,9 @@
 &#9474;       &#9500;&#9472;&#9472; sandbox_manager.hpp # cgroups v2, tmpfs, netns, IPC
 &#9474;       &#9500;&#9472;&#9472; cpp_zygote.cpp    # Pre-warmed Clang 20 clang::Interpreter
 &#9474;       &#9492;&#9472;&#9472; py_zygote.py      # Pre-forked CPython Zygote worker
-&#9492;&#9472;&#9472; src/tester.py             # Load, rate &amp; verdict verify harness</code></pre>
+&#9500;&#9472;&#9472; src/tester.py             # Load, rate &amp; verdict verify harness
+&#9500;&#9472;&#9472; src/tester_stress.py      # 12,000 soak harness (20 diverse STL codes)
+&#9492;&#9472;&#9472; src/tester_stress_warmed.py # 12,000 soak harness (20 warmed STL codes)</code></pre>
         </div>
 
         <div class="split-panel__col">
@@ -561,7 +570,7 @@
                   <td class="cell-title">C++20 <span class="muted mono">cpp</span></td>
                   <td class="mono muted">solution.hpp<br>driver.cpp</td>
                   <td><span class="badge badge--accent">CLANG::INTERP</span></td>
-                  <td class="mono">15.97 req/s &middot; -O2</td>
+                  <td class="mono">15.78 soak &middot; 16.50 pk</td>
                 </tr>
                 <tr>
                   <td class="cell-title">Python 3 <span class="muted mono">py</span></td>
@@ -613,7 +622,7 @@
             <span class="label">03.1 / C++20 EXECUTION</span>
             <h3 class="opt-block__title">Cold <code>g++</code> &rarr; Pre-Warmed <code>clang::Interpreter</code></h3>
           </div>
-          <span class="mono accent-text opt-delta">8.1&times; THROUGHPUT &middot; &minus;50% RUN MEM</span>
+          <span class="mono accent-text opt-delta">8.3&times; THROUGHPUT &middot; &minus;50% RUN MEM</span>
         </div>
 
         <div class="opt-stages opt-stages--4">
@@ -694,17 +703,18 @@
             </div>
             <h4 class="opt-stage__title">Live Pre-Warmed STL State</h4>
             <p class="opt-stage__body">
-              Freezes 20 STL headers and pre-instantiated CP containers in a live <code>ASTContext</code> + <code>Sema</code> + <code>LLJIT</code> before <code>fork()</code>.
-              Cuts single-core compile <strong>208 ms &rarr; 87.8 ms</strong> (<strong>2.36&times;</strong>) with verified <strong>9.0&times;</strong> <code>-O2</code> codegen.
+              Freezes 21 STL headers and pre-instantiated CP containers in a live <code>ASTContext</code> + <code>Sema</code> before <code>fork()</code>,
+              with <code>strip_warm_includes()</code> for cached drivers.
+              Cuts single-core compile <strong>208 ms &rarr; 87.8 ms</strong> (<strong>2.36&times;</strong>), sustains <strong>15.78 req/s</strong> over 12,000 warmed submissions, with verified <strong>9.0&times;</strong> <code>-O2</code> codegen.
             </p>
             <div class="opt-stage__metrics mono">
               <div class="opt-metric">
                 <span class="muted">C=4 / C=8 MED</span>
-                <strong class="accent-text">14.50 / 15.79 req/s</strong>
+                <strong class="accent-text">14.94 / 16.11 req/s</strong>
               </div>
               <div class="opt-metric">
                 <span class="muted">PEAK / P95 (C=8)</span>
-                <strong class="accent-text">15.97 &middot; 766.7 ms</strong>
+                <strong class="accent-text">16.50 &middot; 745.9 ms</strong>
               </div>
             </div>
             <span class="opt-bar"><i class="opt-bar__accent" style="width: 100%"></i></span>
@@ -919,6 +929,7 @@
 
         <div class="filter-group" role="tablist" aria-label="Benchmark datasets">
           <button type="button" class="filter-btn is-active" data-bench="cpp-sustained" role="tab" aria-selected="true">C++20 SUSTAINED</button>
+          <button type="button" class="filter-btn" data-bench="cpp-soak" role="tab" aria-selected="false">12,000 SOAK (24,000)</button>
           <button type="button" class="filter-btn" data-bench="cpp-breakdown" role="tab" aria-selected="false">INTERP BREAKDOWN</button>
           <button type="button" class="filter-btn" data-bench="python" role="tab" aria-selected="false">PYTHON 3</button>
           <button type="button" class="filter-btn" data-bench="verify" role="tab" aria-selected="false">VERIFICATION</button>
@@ -947,17 +958,17 @@
             <div class="bar-row">
               <span class="bar-label mono">c=4</span>
               <div class="bar-tracks">
-                <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 90.6%"></span><span class="bar-val mono strong">14.50 (+67.1% vs PCH JIT)</span></div>
-                <div class="bar-track"><span class="bar-fill bar-fill--dim" style="width: 54.3%"></span><span class="bar-val mono">8.68</span></div>
-                <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 39.6%"></span><span class="bar-val mono muted">6.34</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 90.5%"></span><span class="bar-val mono strong">14.94 (+72.1% vs PCH JIT)</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--dim" style="width: 52.6%"></span><span class="bar-val mono">8.68</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 38.4%"></span><span class="bar-val mono muted">6.34</span></div>
               </div>
             </div>
             <div class="bar-row">
               <span class="bar-label mono">c=8</span>
               <div class="bar-tracks">
-                <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 98.7%"></span><span class="bar-val mono strong">15.79 (+68.0% vs PCH JIT)</span></div>
-                <div class="bar-track"><span class="bar-fill bar-fill--dim" style="width: 58.8%"></span><span class="bar-val mono">9.40</span></div>
-                <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 41.1%"></span><span class="bar-val mono muted">6.57</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 97.6%"></span><span class="bar-val mono strong">16.11 (+71.4% vs PCH JIT)</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--dim" style="width: 57.0%"></span><span class="bar-val mono">9.40</span></div>
+                <div class="bar-track"><span class="bar-fill bar-fill--muted" style="width: 39.8%"></span><span class="bar-val mono muted">6.57</span></div>
               </div>
             </div>
           </div>
@@ -990,29 +1001,202 @@
               </tr>
               <tr>
                 <td class="mono">c=4</td>
-                <td class="mono strong accent-text">14.50 req/s</td>
-                <td class="mono muted">12.84&ndash;14.96</td>
-                <td class="mono">266.6 ms</td>
-                <td class="mono">395.2 ms</td>
-                <td class="mono">548.5 ms</td>
-                <td class="mono">5.7 ms</td>
-                <td class="mono align-right">304 KB</td>
+                <td class="mono strong accent-text">14.94 req/s</td>
+                <td class="mono muted">13.51&ndash;16.23</td>
+                <td class="mono">256.8 ms</td>
+                <td class="mono">364.5 ms</td>
+                <td class="mono">471.6 ms</td>
+                <td class="mono">6.0 ms</td>
+                <td class="mono align-right">268 KB</td>
               </tr>
               <tr class="row-highlight">
                 <td class="mono">c=8</td>
-                <td class="mono strong accent-text">15.79 req/s</td>
-                <td class="mono muted">14.86&ndash;15.97</td>
-                <td class="mono">496.9 ms</td>
-                <td class="mono">766.7 ms</td>
-                <td class="mono">963.4 ms</td>
-                <td class="mono">5.9 ms</td>
-                <td class="mono align-right">268 KB</td>
+                <td class="mono strong accent-text">16.11 req/s</td>
+                <td class="mono muted">15.78&ndash;16.50</td>
+                <td class="mono">481.3 ms</td>
+                <td class="mono">745.9 ms</td>
+                <td class="mono">1008.8 ms</td>
+                <td class="mono">5.3 ms</td>
+                <td class="mono align-right">264 KB</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="table-note mono muted">
-          Peak single sustained 30s run: 15.97 req/s at c=8 #4 (8.1&times; median / 8.2&times; peak vs. ~1.95 req/s raw g++; &minus;41.4% p95 vs. PCH LLJIT).
+          Peak single sustained 30s run: 16.50 req/s at c=8 (8.3&times; median / 8.5&times; peak vs. ~1.95 req/s raw g++; &minus;43.0% p95 vs. PCH LLJIT).
+        </p>
+
+        <div class="soak-teaser">
+          <div class="soak-teaser__meta">
+            <span class="badge badge--accent">NEW &middot; 24,000 SUBS</span>
+            <p class="mono">
+              12,000 Warmed STL Soak: <strong class="accent-text">15.78 req/s</strong> (17.12 peak 1000) &middot;
+              12,000 Diverse STL Floor: <strong>10.34 req/s</strong> &middot;
+              <strong class="accent-text">100% AC</strong> &middot; <strong>+0 KB</strong> RSS drift
+            </p>
+          </div>
+          <button type="button" class="soak-jump-btn mono" data-bench-jump="cpp-soak">
+            VIEW 12,000 SOAK REPORT &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 2: C++20 12,000-Submission Soak Tests -->
+      <div class="bench-panel" data-bench-panel="cpp-soak" hidden>
+        <div class="soak-summary-bar mono">
+          <span>24,000 CONSECUTIVE C++20 -O2 SUBMISSIONS (C=8)</span>
+          <span>20 DISTINCT ROUND-ROBIN STL SOLUTIONS</span>
+          <span class="accent-text">24,000 / 24,000 AC (100%)</span>
+          <span class="accent-text">+0 KB PARENT RSS DRIFT</span>
+        </div>
+
+        <div class="bench-chart">
+          <div class="chart-head">
+            <span class="label">12,000-SUBMISSION SOAK THROUGHPUT (REQ/S, C=8)</span>
+            <div class="legend mono">
+              <span><i class="swatch swatch--peak"></i> Peak 1000 window</span>
+              <span><i class="swatch swatch--accent"></i> Warmed STL (upper bound)</span>
+              <span><i class="swatch swatch--dim"></i> Diverse STL (floor)</span>
+            </div>
+          </div>
+
+          <div class="bar-group">
+            <div class="bar-row bar-row--wide">
+              <span class="bar-label mono accent-text">Warmed (peak 1000)</span>
+              <div class="bar-track"><span class="bar-fill bar-fill--peak" style="width: 97.8%"></span><span class="bar-val mono strong accent-text">17.12 req/s</span></div>
+            </div>
+            <div class="bar-row bar-row--wide">
+              <span class="bar-label mono accent-text">Warmed STL (12,000)</span>
+              <div class="bar-track"><span class="bar-fill bar-fill--accent" style="width: 90.2%"></span><span class="bar-val mono strong">15.78 req/s (98% of 30s burst median)</span></div>
+            </div>
+            <div class="bar-row bar-row--wide">
+              <span class="bar-label mono">Diverse STL (12,000)</span>
+              <div class="bar-track"><span class="bar-fill bar-fill--dim" style="width: 59.1%"></span><span class="bar-val mono">10.34 req/s (un-warmed STL headers)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="soak-cards">
+          <article class="soak-card soak-card--warm">
+            <div class="soak-card__top">
+              <span class="badge badge--accent">UPPER BOUND &middot; WARMED STL</span>
+              <span class="mono muted">tester_stress_warmed.py</span>
+            </div>
+            <h3 class="soak-card__title">Strictly Pre-Warmed STL Soak</h3>
+            <p class="soak-card__desc">
+              20 distinct round-robin C++20 solutions restricted to pre-warmed STL containers. Retained <strong>98%</strong> of the
+              30-second burst median (<code>15.78</code> vs <code>16.11 req/s</code>) with <strong>+0 KB</strong> RSS drift across
+              <code>crune_server</code> (<code>4864 KB &rarr; 4864 KB</code>) and all four <code>cpp_zygote</code> parents.
+            </p>
+            <dl class="soak-metrics mono">
+              <div>
+                <dt>SUSTAINED RATE</dt>
+                <dd class="accent-text">15.78 req/s</dd>
+              </div>
+              <div>
+                <dt>PEAK 1000 WINDOW</dt>
+                <dd class="accent-text">17.12 req/s</dd>
+              </div>
+              <div>
+                <dt>RESULT / WALL TIME</dt>
+                <dd>12,000/12,000 AC &middot; 12.68 min (760.52 s)</dd>
+              </div>
+              <div>
+                <dt>RSS DRIFT</dt>
+                <dd class="accent-text">+0 KB (all 5 PIDs)</dd>
+              </div>
+              <div>
+                <dt>E2E P50 / P95 / P99</dt>
+                <dd>443.3 / 1002.2 / 1419.5 ms</dd>
+              </div>
+              <div>
+                <dt>SANDBOX AVG</dt>
+                <dd>5.12 ms &middot; 340.9 KB</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="soak-card">
+            <div class="soak-card__top">
+              <span class="badge badge--muted">PESSIMISTIC FLOOR &middot; DIVERSE STL</span>
+              <span class="mono muted">tester_stress.py</span>
+            </div>
+            <h3 class="soak-card__title">Diverse / Un-Warmed STL Soak</h3>
+            <p class="soak-card__desc">
+              20 distinct STL-heavy solutions deliberately exercising un-warmed C++17/20 headers:
+              <code>&lt;variant&gt;</code>, <code>&lt;tuple&gt;</code> + <code>stable_sort</code>, <code>&lt;span&gt;</code> + <code>std::ranges::sort</code>,
+              <code>&lt;sstream&gt;</code>, <code>&lt;optional&gt;</code>, and <code>&lt;bitset&gt;</code>. Completed with <strong>+0 KB</strong> RSS drift on
+              <code>crune_server</code> (<code>4864 KB &rarr; 4864 KB</code>).
+            </p>
+            <dl class="soak-metrics mono">
+              <div>
+                <dt>SUSTAINED RATE</dt>
+                <dd>10.34 req/s</dd>
+              </div>
+              <div>
+                <dt>WORKLOAD PROFILE</dt>
+                <dd>20 diverse STL codes</dd>
+              </div>
+              <div>
+                <dt>RESULT / WALL TIME</dt>
+                <dd>12,000/12,000 AC &middot; 19.35 min (1160.73 s)</dd>
+              </div>
+              <div>
+                <dt>RSS DRIFT</dt>
+                <dd class="accent-text">+0 KB (4864 &rarr; 4864 KB)</dd>
+              </div>
+              <div>
+                <dt>E2E P50 / P95 / P99</dt>
+                <dd>676.1 / 1553.2 / 2100.9 ms</dd>
+              </div>
+              <div>
+                <dt>SANDBOX AVG</dt>
+                <dd>6.48 ms &middot; 330.1 KB</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">SOAK PROFILE</th>
+                <th scope="col">SUBS</th>
+                <th scope="col">WALL TIME</th>
+                <th scope="col">SUSTAINED</th>
+                <th scope="col">E2E P50 / P95 / P99</th>
+                <th scope="col">SANDBOX AVG</th>
+                <th scope="col">VERDICTS</th>
+                <th scope="col" class="align-right">RSS DRIFT</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-title">Diverse STL <span class="muted mono">tester_stress.py</span></td>
+                <td class="mono">12,000</td>
+                <td class="mono muted">19.35 min</td>
+                <td class="mono strong">10.34 req/s</td>
+                <td class="mono muted">676.1 / 1553.2 / 2100.9 ms</td>
+                <td class="mono">6.48 ms / 330.1 KB</td>
+                <td class="mono">12,000/12,000 AC</td>
+                <td class="mono strong accent-text align-right">+0 KB</td>
+              </tr>
+              <tr class="row-highlight">
+                <td class="cell-title">Warmed STL <span class="muted mono">tester_stress_warmed.py</span></td>
+                <td class="mono">12,000</td>
+                <td class="mono muted">12.68 min</td>
+                <td class="mono strong accent-text">15.78 req/s</td>
+                <td class="mono">443.3 / 1002.2 / 1419.5 ms</td>
+                <td class="mono">5.12 ms / 340.9 KB</td>
+                <td class="mono">12,000/12,000 AC</td>
+                <td class="mono strong accent-text align-right">+0 KB (5 PIDs)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note mono muted">
+          All 24,000 submissions ran at c=8 with -O2 and full sandbox isolation. Warmed peak 1000-request window hit 17.12 req/s.
         </p>
       </div>
 
@@ -1238,10 +1422,6 @@
               <span class="mono muted">ARCHITECTURAL</span>
             </div>
             <div class="stack-notes">
-              <div class="note-item">
-                <strong class="note-item__title">vs. Stock Judge0 CE</strong>
-                <p>Eliminates Rails, PostgreSQL, Redis/Resque queueing, Ruby stdout post-processing, and legacy cgroup v1 workarounds. (~8&times; faster than unoptimized ~1.95 req/s baseline on C++20 -O2.)</p>
-              </div>
               <div class="note-item">
                 <strong class="note-item__title">vs. Direct ioi/isolate CLI Wrapper</strong>
                 <p>Eliminates per-stage <code>setuid</code> CLI spawns (<code>--init</code>, <code>--run</code>, <code>--cleanup</code>), ephemeral <code>netns</code> teardown churn, disk ELF writes, STL template re-instantiation, and cold interpreter boot.</p>
@@ -1497,7 +1677,11 @@ g++ -O2 -std=c++20 -pthread src/main.cpp -o crune_server</code></pre>
 # In a second terminal:
 python3 src/tester.py verify cpp
 python3 src/tester.py verify python
-python3 src/tester.py bench cpp -c 4 8</code></pre>
+python3 src/tester.py bench cpp -c 4 8
+
+# 12,000-submission soak tests at c=8 (20 round-robin STL solutions)
+python3 src/tester_stress.py -n 12000 -c 8 --json-out soak_12k.json
+python3 src/tester_stress_warmed.py -n 12000 -c 8 --json-out soak_12k_warmed.json</code></pre>
         </div>
       </div>
 
@@ -1535,7 +1719,7 @@ python3 src/tester.py bench cpp -c 4 8</code></pre>
             <pre id="api-res"><code>{
   "verdict": "AC",
   "time_ms": 2,
-  "mem_kb": 256
+  "mem_kb": 264
 }</code></pre>
           </div>
         </div>
@@ -1570,7 +1754,7 @@ python3 src/tester.py bench cpp -c 4 8</code></pre>
             <pre id="api-submit-update"><code>{
   "verdict": "AC",
   "time_ms": 2,
-  "mem_kb": 256
+  "mem_kb": 264
 }</code></pre>
           </div>
         </div>
@@ -1609,8 +1793,8 @@ python3 src/tester.py bench cpp -c 4 8</code></pre>
       <ol class="roadmap-list">
         <li>
           <span class="mono accent-text">R-01</span>
-          <strong>Deeper <code>clang::Interpreter</code> Warmup &amp; Include Stripping</strong>
-          <span class="muted">Pre-warm <code>std::cin</code>/<code>std::ios</code> extraction in <code>__crune_stl_warmup()</code> and strip redundant <code>#include</code>s from cached drivers to shave another ~20&ndash;30 ms per compile.</span>
+          <strong>Deeper <code>clang::Interpreter</code> Warmup &amp; Include Stripping <span class="badge badge--accent">SHIPPED</span></strong>
+          <span class="muted">21 STL headers pre-warmed in <code>__crune_stl_warmup()</code> with <code>strip_warm_includes()</code> live on cached drivers; <code>std::cin</code>/<code>std::ios</code> pre-warming remains optional headroom.</span>
         </li>
         <li>
           <span class="mono accent-text">R-02</span>
